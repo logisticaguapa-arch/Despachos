@@ -91,6 +91,34 @@ tbody tr:hover{background:#f8fafc}
 
 .metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:1100px){.metric-grid{grid-template-columns:1fr}}
+/* ===== Tabla de indicadores por día ===== */
+.tb-ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin:8px 0 12px}
+.tb-ctrl label{font-size:.62rem;color:#94a3b8;font-weight:700;text-transform:uppercase;display:flex;flex-direction:column;gap:3px}
+.tb-ctrl select{padding:6px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:.82rem;font-family:inherit;color:#1e293b;background:#fff}
+.tb-ctrl button{padding:7px 14px;border:none;border-radius:6px;background:#1e293b;color:#fff;font-weight:600;font-size:.78rem;cursor:pointer;font-family:inherit}
+.tb-ctrl button:hover{background:#334155}
+.tb-msg{font-size:.74rem;color:#16a34a;font-weight:600}
+.tb-wrap{overflow-x:auto}
+table.tb-ind{border-collapse:collapse;width:100%;font-size:1rem;font-variant-numeric:tabular-nums}
+table.tb-ind th{background:#1e293b;color:#fff;padding:9px 10px;border:1px solid #0f172a;text-align:center;font-size:.8rem;white-space:nowrap}
+table.tb-ind td{padding:9px 10px;border:1px solid #cbd5e1;text-align:center;font-weight:600;color:#0f172a;white-space:nowrap}
+table.tb-ind td.lbl,table.tb-ind th.lbl{text-align:left;font-weight:700;background:#f1f5f9}
+table.tb-ind td.ok{background:#dcfce7;color:#166534}
+table.tb-ind td.bad{background:#fee2e2;color:#991b1b}
+table.tb-ind td.fest{background:#fef3c7;color:#92400e}
+table.tb-ind td.noop{background:#f8fafc;color:#94a3b8;font-weight:500}
+table.tb-ind tr.tot td,table.tb-ind td.tot{background:#e2e8f0;font-weight:800;border-top:2px solid #0f172a}
+table.tb-ind th.dom{background:#92400e}
+.tb-nota{margin-top:10px;font-size:.7rem;color:#64748b;line-height:1.55}
+.tb-nota b{color:#334155}
+@page{size:landscape;margin:10mm}
+@media print{
+  body *{visibility:hidden}
+  #cardTabla,#cardTabla *{visibility:visible}
+  #cardTabla{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:none}
+  .no-print{display:none!important}
+  table.tb-ind{font-size:.95rem}
+}
 </style>
 </head>
 <body>
@@ -117,6 +145,7 @@ tbody tr:hover{background:#f8fafc}
     <button id="retryBtn" onclick="manualRetry()">🔄 Reintentar</button>
     <a href="kpi-cumplimiento-entrega.html" style="background:#9a3412;border:none;color:white;padding:6px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px">🎯 KPI Entrega</a>
     <a href="costos.html" style="background:#065f46;border:none;color:white;padding:6px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px">💰 Costos</a>
+    <a href="okr-despachos.html" style="background:#7c3aed;border:none;color:white;padding:6px 14px;border-radius:6px;font-size:0.78rem;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:4px">🎯 OKR</a>
     <a id="backBtn" href="index.html">← Volver al tablero</a>
   </div>
 </header>
@@ -165,36 +194,19 @@ tbody tr:hover{background:#f8fafc}
     <div class="kpi c9"><div class="v" id="gPctCitas">—</div><div class="l">📅 Cumplimiento de Citas</div></div>
   </div>
 
-  <div class="tabs">
-    <button class="tab-btn" id="tab-dia" onclick="setTab('dia')">📅 Diario</button>
-    <button class="tab-btn active" id="tab-semana" onclick="setTab('semana')">🗓️ Semanal</button>
-    <button class="tab-btn" id="tab-mes" onclick="setTab('mes')">📆 Mensual</button>
-  </div>
-
-  <!-- ===== EVOLUCIÓN (la misma en Diario, Semanal y Mensual) ===== -->
-  <div id="viewPeriodo">
-    <div class="card" style="margin-bottom:12px">
-      <div class="card-title">📦 Kg cargados y total de vehículos <span class="periodoTxt">semanal</span></div>
-      <div class="metric-chart-wrap" style="height:320px"><canvas id="chartVolumen"></canvas></div>
+  <!-- ===== TABLA DE INDICADORES POR DÍA (para pasar al tablero acrílico) ===== -->
+  <div class="card" id="cardTabla" style="margin-bottom:14px">
+    <div class="card-title">📋 Tabla de indicadores por día <span id="tbTitulo" style="color:#64748b;font-weight:600"></span></div>
+    <div class="tb-ctrl no-print">
+      <label>Ver por<select id="tbModo" onchange="tbCambiarModo(this.value)"><option value="mes">Mes</option><option value="semana">Semana</option></select></label>
+      <label>Período<select id="tbPeriodo" onchange="tbCambiarPeriodo(this.value)"></select></label>
+      <label>Los días van en<select id="tbOrient" onchange="tbCambiarOrient(this.value)"><option value="filas">Filas (un día por fila)</option><option value="columnas">Columnas (como el tablero)</option></select></label>
+      <button type="button" onclick="tbCopiar()">📋 Copiar para Excel</button>
+      <button type="button" onclick="tbImprimir()">🖨 Imprimir</button>
+      <span id="tbMsg" class="tb-msg"></span>
     </div>
-    <div class="metric-grid">
-      <div class="card">
-        <div class="card-title">👷 KL/HORA/HOMBRE promedio <span class="periodoTxt">semanal</span></div>
-        <div class="metric-chart-wrap"><canvas id="chartKlHoraHombre" height="180"></canvas></div>
-      </div>
-      <div class="card">
-        <div class="card-title">👷 KL/MIN/HOMBRE promedio <span class="periodoTxt">semanal</span></div>
-        <div class="metric-chart-wrap"><canvas id="chartKlMinHombre" height="180"></canvas></div>
-      </div>
-      <div class="card">
-        <div class="card-title">⏱️ Tiempo de Cargue Neto (inicio → fin) promedio <span class="periodoTxt">semanal</span></div>
-        <div class="metric-chart-wrap"><canvas id="chartCargueNeto" height="180"></canvas></div>
-      </div>
-      <div class="card">
-        <div class="card-title">📅 % Cumplimiento de Citas (llegada de los carros) <span class="periodoTxt">semanal</span></div>
-        <div class="metric-chart-wrap"><canvas id="chartCitas" height="180"></canvas></div>
-      </div>
-    </div>
+    <div class="tb-wrap"><table class="tb-ind" id="tbInd"></table></div>
+    <div class="tb-nota" id="tbNota"></div>
   </div>
 
   <!-- Análisis detallado de Cumplimiento de Citas (histórico completo, siempre visible) -->
@@ -235,12 +247,14 @@ function unlock(){
   document.getElementById('lockScreen').style.display='none';
   document.getElementById('mainContent').style.display='block';
   fetchData();
+  setTimeout(tbSincronizarHoras,2500);
+  setInterval(tbSincronizarHoras,10*60*1000);
 }
 if(sessionStorage.getItem('resultadosUnlocked')==='1'){ unlock(); }
 
 /* ===== Mismo CSV y mapeo de columnas que el tablero de Despachos ===== */
 var CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRvNCexnvVrxlmbEX7KfW_WU8ffv6rflw-VjIzUgN3PHINWvDwIwdm9TYhaUkCMgp0lNG6OHDLgxDAC/pub?output=csv';
-var C={FECHA:0,OC:1,REMISION:2,DESTINO:3,KG_OC:4,CANT:5,PCT:6,CLIENTE:7,PLACAS:8,H_OC:9,H_CITA:10,H_LLE:11,H_SALIDA:12,H_INI:13,H_FIN:14,STATUS:15,OBS:16,HS:17,MIN:18,KGMIN:19,EMP:20,MUE:21,CUA:22,PER:23,CONDUCTOR:24,CC_COND:25,TEL_COND:26,CAN_ENCAJABLES:27,CAN_GRANDES:28,CAN_PEQUENAS:29};
+var C={FECHA:0,OC:1,REMISION:2,DESTINO:3,KG_OC:4,CANT:5,PCT:6,CLIENTE:7,PLACAS:8,H_OC:9,H_CITA:10,H_LLE:11,H_SALIDA:12,H_INI:13,H_FIN:14,STATUS:15,OBS:16,HS:17,MIN:18,KGMIN:19,EMP:20,MUE:21,CUA:22,PER:23,CONDUCTOR:24,CC_COND:25,TEL_COND:26,CAN_ENCAJABLES:27,CAN_GRANDES:28,CAN_PEQUENAS:29,ENTREGA_TIEMPO:33};
 var allData=[], filteredData=[], charts={}, currentTab='semana', retryCount=0, MAX_AUTO_RETRIES=3;
 var dateFiltros={anos:[],meses:[],semanas:[],fechas:[]};
 
@@ -380,7 +394,7 @@ function applyDateFilters(){
   });
   renderGlobal();
   renderCitasDetalle();
-  setTab(currentTab);
+  renderTablaIndicadores();
 }
 function clearDateFilters(){
   MSEL_RES_DEFS.forEach(function(def){
@@ -451,7 +465,7 @@ function onMetaCargue(){
   var v=parseFloat(document.getElementById('metaCargue').value);
   metaCargue=(v>0)?v:0;
   try{localStorage.setItem('metaCargueNetoV1',''+metaCargue);}catch(e){}
-  if(allData.length){renderGlobal();setTab(currentTab);}
+  if(allData.length){renderGlobal();}
 }
 
 function renderGlobal(){
@@ -552,196 +566,175 @@ function getISOWeek(date){
 }
 var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
-function buildBuckets(mode){
-  var buckets={};
-  filteredData.forEach(function(r){
-    var fecha=parseFecha(r[C.FECHA]);
-    if(!fecha) return;
-    var key,label,sortKey;
-    if(mode==='dia'){
-      var dd=fecha.getDate(), mm=fecha.getMonth()+1;
-      key=fecha.getFullYear()+'-'+mm+'-'+dd;
-      label=(dd<10?'0'+dd:dd)+'/'+(mm<10?'0'+mm:mm);
-      sortKey=fecha.getTime();
-    } else if(mode==='semana'){
-      var wk=getISOWeek(fecha), yr=fecha.getFullYear();
-      key=yr+'-W'+wk;
-      label=''+wk;
-      sortKey=yr*100+wk;
-    } else {
-      var yr2=fecha.getFullYear(), mo=fecha.getMonth();
-      key=yr2+'-'+mo;
-      label=MESES[mo]+' '+yr2;
-      sortKey=yr2*100+mo;
-    }
-    if(!buckets[key]) buckets[key]={label:label,sortKey:sortKey,rows:[]};
-    buckets[key].rows.push(r);
+/* =====================================================================================================
+   TABLA DE INDICADORES POR DÍA — para pasar al tablero acrílico
+   Orden pedido: 1) Kg despachados · 2) OTIF · 3) Kg/hora · 4) Día de operación · 5) Costo kilo día
+   Usa su propio período (mes o semana), independiente de los filtros de arriba.
+   ===================================================================================================== */
+var OTIF_COMPLETO_MIN=99;           // "completo": kg cargados >= 99 % de los kg de la OC (igual que el tablero de Entregas y el OKR)
+var FESTIVOS_2026=['2026-01-01','2026-01-12','2026-03-23','2026-04-02','2026-04-03','2026-05-01','2026-05-18','2026-06-08','2026-06-15','2026-06-29','2026-07-20','2026-08-07','2026-08-17','2026-10-12','2026-11-02','2026-11-16','2026-12-08','2026-12-25'];
+var TB={modo:'mes',sel:null,orient:'filas',matriz:null};
+var HORAS=null,horasSync={ok:null,msg:''};
+var TB_DOW=['dom','lun','mar','mié','jue','vie','sáb'];
+var TB_MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function p2(n){return n<10?'0'+n:''+n;}
+function tbIso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
+function tbEsFest(iso){return FESTIVOS_2026.indexOf(iso)>=0;}
+function tbWeekKey(iso){var d=new Date(iso+'T00:00:00');var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);var y=t.getUTCFullYear();var w=Math.ceil((((t-new Date(Date.UTC(y,0,1)))/86400000)+1)/7);return y+'-W'+p2(w);}
+function tbWeekStart(key){var y=+key.slice(0,4),w=+key.slice(6);var j4=new Date(Date.UTC(y,0,4));var dn=j4.getUTCDay()||7;var mon=new Date(j4);mon.setUTCDate(j4.getUTCDate()-dn+1+(w-1)*7);return new Date(mon.getUTCFullYear(),mon.getUTCMonth(),mon.getUTCDate());}
+function tbPerLabel(k){
+  if(TB.modo==='mes')return TB_MESES[+k.slice(5,7)-1]+' '+k.slice(0,4);
+  var s=tbWeekStart(k),e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+6);
+  return 'Semana '+(+k.slice(6))+' ('+p2(s.getDate())+'/'+p2(s.getMonth()+1)+' – '+p2(e.getDate())+'/'+p2(e.getMonth()+1)+')';
+}
+/* Metas del OKR (se leen del mismo navegador; si no hay, las de siempre) */
+function tbMetas(){var m={kr1:700,kr2:95,kr3:25};try{var g=JSON.parse(localStorage.getItem('okrDespachosMetasV1')||'null');if(g){m.kr1=+g.kr1||m.kr1;m.kr2=+g.kr2||m.kr2;m.kr3=+g.kr3||m.kr3;}}catch(e){}return m;}
+function tbATiempo(r){var v=(r[C.ENTREGA_TIEMPO]||'').trim().toUpperCase();return v==='SI'?true:(v==='NO'?false:null);}
+function tbCompleto(r){var oc=toNum(r[C.KG_OC]);if(oc<=0)return null;return (toNum(r[C.CANT])/oc*100)>=OTIF_COMPLETO_MIN;}
+
+/* Datos de cada día, de todo el SYOP */
+function tbStatsDias(){
+  var D={};
+  allData.forEach(function(r){
+    var f=parseFecha(r[C.FECHA]);if(!f)return;
+    var iso=tbIso(f);
+    var x=D[iso]||(D[iso]={kg:0,khs:[],oN:0,oOk:0});
+    if(isCargado(r[C.STATUS])){var m=metricsForRow(r);x.kg+=m.kg;if(m.klHoraHombre!==null)x.khs.push(m.klHoraHombre);}
+    var t=tbATiempo(r),c=tbCompleto(r);
+    if(t!==null&&c!==null){x.oN++;if(t&&c)x.oOk++;}
   });
-  return Object.keys(buckets).map(function(k){return buckets[k];}).sort(function(a,b){return a.sortKey-b.sortKey;}); // ascendente
+  return D;
 }
 
-function computeBucketStats(bucket){
-  var rows=bucket.rows;
-  var cargados=rows.filter(function(r){return isCargado(r[C.STATUS]);});
-  var m=cargados.map(metricsForRow);
-  var kgTotal=sum(m.map(function(x){return x.kg;}));
-  var kgOCTotal=sum(rows.map(function(r){return toNum(r[C.KG_OC]);}));
-  var kgCanasta=sum(m.filter(function(x){return x.empaque==='CANASTA';}).map(function(x){return x.kg;}));
-  var kgGranel=sum(m.filter(function(x){return x.empaque==='GRANEL';}).map(function(x){return x.kg;}));
+/* Horas y costo del día: las publica costos.html (se leen en segundo plano, sin pedir nada) */
+function tbLeerHoras(){
+  try{var o=JSON.parse(localStorage.getItem('horasDiaV1')||'null');
+    if(o&&o.dias){o.hayCosto=Object.keys(o.dias).some(function(k){return o.dias[k].c!==undefined;});return o;}}catch(e){}
+  return null;
+}
+function tbSincronizarHoras(){
+  var v=document.getElementById('ifrHoras');if(v&&v.parentNode)v.parentNode.removeChild(v);
+  var f=document.createElement('iframe');f.id='ifrHoras';f.style.display='none';f.setAttribute('aria-hidden','true');
+  f.src='costos.html?sync=1&t='+Date.now();document.body.appendChild(f);
+}
+window.addEventListener('message',function(e){
+  if(e.origin!==location.origin||!e.data||e.data.tipo!=='horas-sincronizadas')return;
+  horasSync={ok:!!e.data.ok,msg:e.data.msg||''};
+  var f=document.getElementById('ifrHoras');if(f&&f.parentNode)f.parentNode.removeChild(f);
+  HORAS=tbLeerHoras();if(allData.length)renderTablaIndicadores();
+});
+/* Costo de mano de obra por kg del día (de Costos). null + motivo si no se puede calcular. */
+function tbCostoDia(iso,kg){
+  if(!HORAS)return {v:null,motivo:'Aún no hay horas cargadas en este navegador'};
+  var h=HORAS.dias[iso];
+  if(!h)return {v:null,motivo:'Sin horas registradas ese día'};
+  if(h.c===undefined)return {v:null,motivo:'Falta subir la versión nueva de Costos'};
+  if(h.i)return {v:null,motivo:'Día con horas incompletas'};
+  if(!(h.c>0)||!(kg>0))return {v:null,motivo:'Sin kg o sin costo'};
+  return {v:h.c/kg,c:h.c,kg:kg};
+}
 
-  // % Cumplimiento de Citas: promedio del % individual de cada vehículo del período
-  var citaPcts=[];
-  rows.forEach(function(rw){
-    var cita=timeToMin(rw[C.H_CITA]);
-    if(cita===null) return;
-    var lleg=timeToMin(rw[C.H_LLE]);
-    citaPcts.push(citaCompliancePct(cita,lleg));
+/* ---- construcción de la tabla ---- */
+function tbConstruir(){
+  var D=tbStatsDias(),per=TB.sel;if(!per)return null;
+  var dias=[],i;
+  if(TB.modo==='mes'){var y=+per.slice(0,4),m=+per.slice(5,7),n=new Date(y,m,0).getDate();for(i=1;i<=n;i++)dias.push(y+'-'+p2(m)+'-'+p2(i));}
+  else{var s=tbWeekStart(per);for(i=0;i<7;i++)dias.push(tbIso(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i)));}
+  var M=tbMetas(),op=0,tot={kg:0,oN:0,oOk:0,khs:[],cS:0,kS:0,cO:0,kO:0};
+  var filas=dias.map(function(iso){
+    var d=D[iso],dt=new Date(iso+'T00:00:00');
+    var f={iso:iso,dow:dt.getDay(),dia:dt.getDate(),mes:dt.getMonth()+1,fest:(dt.getDay()===0||tbEsFest(iso)),esFestivo:tbEsFest(iso),kg:d?d.kg:0,op:null};
+    f.opera=f.kg>0;if(f.opera){op++;f.op=op;}
+    f.otif=(d&&d.oN>0)?d.oOk/d.oN*100:null;
+    f.kgh=(d&&d.khs.length)?avg(d.khs):null;
+    var c=tbCostoDia(iso,f.kg);f.costo=c.v;f.motivo=c.motivo||'';
+    tot.kg+=f.kg;if(d){tot.oN+=d.oN;tot.oOk+=d.oOk;d.khs.forEach(function(v){tot.khs.push(v);});}
+    if(c.v!==null){tot.cS+=c.c;tot.kS+=c.kg;if(!f.fest){tot.cO+=c.c;tot.kO+=c.kg;}}
+    return f;
   });
-  var pctCitas = citaPcts.length ? Math.round(avg(citaPcts)) : null;
-  var totalCitas = citaPcts.length;
-  var cnVal=m.map(function(x){return x.cargueNeto;}).filter(function(x){return x!==null;});
-  var pctCargueMeta=(metaCargue>0&&cnVal.length)?Math.round(cnVal.filter(function(x){return x<=metaCargue;}).length/cnVal.length*100):null;
+  var res={kg:tot.kg,otif:tot.oN>0?tot.oOk/tot.oN*100:null,kgh:tot.khs.length?avg(tot.khs):null,dias:op,costo:tot.kS>0?tot.cS/tot.kS:null,costoOrd:tot.kO>0?tot.cO/tot.kO:null};
+  return {filas:filas,res:res,M:M};
+}
+/* formatos */
+function tbKg(v){return v>0?Math.round(v).toLocaleString('es-CO'):'—';}
+function tbPct(v){return v===null?'—':Math.round(v)+'%';}
+function tbN(v){return v===null?'—':Math.round(v).toLocaleString('es-CO');}
+function tbCosto(v){return v===null?'—':'$ '+v.toFixed(1).replace('.',',');}
+function tbFechaTxt(f){return TB_DOW[f.dow]+' '+p2(f.dia)+'/'+p2(f.mes)+(f.esFestivo?' · festivo':'');}
 
-  return {
-    label:bucket.label,
-    vehiculos:rows.length,
-    kg:kgTotal,
-    pct:kgOCTotal>0?Math.round(kgTotal/kgOCTotal*100):0,
-    klMin:avg(m.map(function(x){return x.kgMin;})),
-    klHoraHombre:avg(m.map(function(x){return x.klHoraHombre;})),
-    klMinHombre:avg(m.map(function(x){return x.klMinHombre;})),
-    cargueNeto:avg(m.map(function(x){return x.cargueNeto;})),
-    espera:avg(m.map(function(x){return x.espera;})),
-    tiempoTotal:avg(m.map(function(x){return x.tiempoTotal;})),
-    pctCanasta:kgTotal>0?Math.round(kgCanasta/kgTotal*100):null,
-    pctGranel:kgTotal>0?Math.round(kgGranel/kgTotal*100):null,
-    pctCitas: pctCitas,
-    totalCitas: totalCitas,
-    pctCargueMeta: pctCargueMeta
+/* Matriz de celdas {t:texto, c:clase, h:ayuda}. Las dos orientaciones comparten los mismos datos. */
+function tbMatriz(T){
+  var M=T.M,f,cel=function(t,c,h){return {t:t,c:c||'',h:h||''};};
+  var clsKgh=function(v){return v===null?'noop':(v>=M.kr1?'ok':'bad');};
+  var clsOtif=function(v){return v===null?'noop':(v>=M.kr2?'ok':'bad');};
+  var celdasDia=function(f){
+    if(!f.opera)return [cel('—','noop'),cel('—','noop'),cel('—','noop'),cel('—','noop'),cel('—','noop')];
+    var cc=f.costo===null?cel('—','noop',f.motivo):cel(tbCosto(f.costo)+(f.fest?' *':''),f.fest?'fest':(f.costo<=M.kr3?'ok':'bad'));
+    return [cel(tbKg(f.kg)),cel(tbPct(f.otif),clsOtif(f.otif),f.otif===null?'Aún sin entregas confirmadas':''),cel(tbN(f.kgh),clsKgh(f.kgh)),cel(''+f.op),cc];
   };
-}
-
-/* Cantidad máxima de etiquetas de datos visibles por gráfica y tamaño de
-   letra. En la vista diaria hay muchos más puntos, así que se muestra una
-   etiqueta cada N puntos (el valor completo siempre sale en el tooltip). */
-var labelCap=16, labelFont=13;
-function labelStep(n){ return Math.max(1,Math.ceil(n/labelCap)); }
-
-function lineChart(canvasId, labels, data, opts){
-  opts=opts||{};
-  dc(canvasId);
-  var stepLbl=labelStep(labels.length);
-  var yScale = opts.yOptions ? Object.assign({},opts.yOptions) : {ticks:{font:{size:12},color:'#64748b'},grid:{color:'#f1f5f9'}};
-  if(opts.log){
-    yScale.type='logarithmic';
-    yScale.min=opts.logMin||0.5;
+  var R=T.res,celTot=[cel(tbKg(R.kg),'tot'),cel(tbPct(R.otif),'tot'),cel(tbN(R.kgh),'tot'),cel(R.dias+' días','tot'),cel(tbCosto(R.costo),'tot','Todos los días con costo. Solo días ordinarios: '+tbCosto(R.costoOrd))];
+  var NOM=['Kg despachados','OTIF','Kg/hora por hombre','Día de operación','Costo kilo día'];
+  if(TB.orient==='filas'){
+    return {enc:[{t:'Fecha',c:'lbl'}].concat(NOM.map(function(n){return {t:n,c:''};})),
+      filas:T.filas.map(function(f){return [cel(tbFechaTxt(f),'lbl'+(f.fest?' fest':''))].concat(celdasDia(f));}),
+      pie:[cel('Total / promedio','lbl tot')].concat(celTot)};
   }
-  var datasets=[{
-    type:'line',
-    label:opts.label||'',
-    data:data,
-    borderColor:opts.color||'#1e6f8f',
-    backgroundColor:opts.color||'#1e6f8f',
-    tension:0.3,
-    pointRadius:3,
-    borderWidth:2,
-    yAxisID:'y',
-    order:1
-  }];
-  var scales={
-    x:{ticks:{font:{size:12},color:'#64748b'},grid:{display:false}},
-    y:yScale
-  };
-  if(opts.kgData){
-    datasets.push({
-      type:'bar',
-      label:'Kg Cargados (Ton)',
-      data:opts.kgData.map(function(v){return parseFloat((v/1000).toFixed(2));}),
-      backgroundColor:'#cbd5e1',
-      borderRadius:3,
-      yAxisID:'y1',
-      order:2,
-      datalabels:{display:function(ctx){return ctx.dataIndex%stepLbl===0;},anchor:'end',align:'bottom',color:'#334155',font:{size:10,weight:'bold'},formatter:function(v){return v>0?v+'T':'';}}
-    });
-    scales.y1={
-      position:'right',
-      ticks:{font:{size:11},color:'#94a3b8',callback:function(v){return v+'T';}},
-      grid:{display:false},
-      title:{display:true,text:'Kg Cargados (Ton)',font:{size:10},color:'#94a3b8'}
-    };
-  }
-  if(opts.meta){
-    datasets.push({type:'line',label:'Meta',data:labels.map(function(){return opts.meta;}),borderColor:'#16a34a',borderDash:[7,4],pointRadius:0,borderWidth:2,yAxisID:'y',order:0,datalabels:{display:false}});
-  }
-  charts[canvasId]=new Chart(document.getElementById(canvasId),{
-    data:{labels:labels,datasets:datasets},
-    options:{
-      responsive:true,
-      maintainAspectRatio:false,
-      layout:{padding:{top:28}},
-      plugins:{
-        legend:{display:!!(opts.kgData||opts.meta),position:'bottom',labels:{font:{size:11}}},
-        datalabels:{display:function(ctx){return ctx.dataIndex%stepLbl===0;},align:'top',anchor:'end',color:'#374151',font:{size:labelFont,weight:'bold'},formatter:opts.labelFormatter||function(v){return v;}},
-        tooltip:{callbacks:{label:function(c){
-          if(c.dataset.type==='bar') return c.dataset.label+': '+c.raw+' T';
-          if(c.dataset.label==='Meta') return 'Meta: '+(opts.tooltipFormatter?opts.tooltipFormatter(c.raw):c.raw);
-          return opts.tooltipFormatter?opts.tooltipFormatter(c.raw):c.raw;
-        },afterBody:function(items){return (opts.afterBody&&items.length)?opts.afterBody(items[0].dataIndex):'';}}}
-      },
-      scales:scales
-    }
-  });
+  // columnas: una fila por indicador, un día por columna
+  var enc=[{t:'Indicador',c:'lbl'}].concat(T.filas.map(function(f){return {t:TB_DOW[f.dow]+' '+f.dia,c:f.fest?'dom':''};})).concat([{t:'Total / prom.',c:''}]);
+  var cols=T.filas.map(celdasDia),filasI=[];
+  for(var k=0;k<5;k++){filasI.push([cel(NOM[k],'lbl')].concat(cols.map(function(c){return c[k];})).concat([celTot[k]]));}
+  return {enc:enc,filas:filasI,pie:null};
+}
+function tbHtml(x){
+  var h='<thead><tr>'+x.enc.map(function(e){return '<th class="'+e.c+'">'+e.t+'</th>';}).join('')+'</tr></thead><tbody>';
+  x.filas.forEach(function(fila){h+='<tr>'+fila.map(function(c){return '<td class="'+c.c+'"'+(c.h?' title="'+c.h.replace(/"/g,'&quot;')+'"':'')+'>'+c.t+'</td>';}).join('')+'</tr>';});
+  if(x.pie)h+='<tr class="tot">'+x.pie.map(function(c){return '<td class="'+c.c+'"'+(c.h?' title="'+c.h.replace(/"/g,'&quot;')+'"':'')+'>'+c.t+'</td>';}).join('')+'</tr>';
+  return h+'</tbody>';
 }
 
-function setTab(mode){
-  currentTab=mode;
-  ['dia','semana','mes'].forEach(function(m){
-    var b=document.getElementById('tab-'+m);
-    if(b) b.classList.toggle('active',mode===m);
-  });
-  var txt={dia:'diario',semana:'semanal',mes:'mensual'}[mode];
-  document.querySelectorAll('.periodoTxt').forEach(function(el){el.textContent=txt;});
-  if(!allData.length) return;
-  renderPeriodo(mode);
+/* ---- selectores y pintado ---- */
+function tbPeriodos(){
+  var D=tbStatsDias(),set={};
+  Object.keys(D).forEach(function(iso){if(D[iso].kg<=0&&!D[iso].oN)return;var k=TB.modo==='mes'?iso.slice(0,7):tbWeekKey(iso);set[k]=1;});
+  return Object.keys(set).sort();
 }
-
-function renderPeriodo(mode){
-  mode=mode||'semana';
-  labelCap=16;
-  labelFont=(mode==='dia')?11:13;
-  var buckets=buildBuckets(mode).map(computeBucketStats);
-  if(!buckets.length) return;
-  var labels=buckets.map(function(b){return b.label;});
-  var kgs=buckets.map(function(b){return b.kg;});
-  var stepV=labelStep(labels.length);
-
-  // Kg cargados (barras, Ton) y total de vehículos (línea, eje derecho)
-  dc('chartVolumen');
-  charts['chartVolumen']=new Chart(document.getElementById('chartVolumen'),{
-    data:{labels:labels,datasets:[
-      {type:'bar',label:'Kg cargados (Ton)',data:buckets.map(function(b){return parseFloat((b.kg/1000).toFixed(2));}),backgroundColor:'#2563eb',borderRadius:3,yAxisID:'y',order:2,
-        datalabels:{display:function(ctx){return ctx.dataIndex%stepV===0;},anchor:'start',align:'end',offset:4,color:'#ffffff',font:{size:labelFont-1,weight:'bold'},formatter:function(v){return v>0?(Math.round(v*10)/10)+'T':'';}}},
-      {type:'line',label:'Total vehículos',data:buckets.map(function(b){return b.vehiculos;}),borderColor:'#f97316',backgroundColor:'#f97316',tension:0.3,pointRadius:3,borderWidth:2,yAxisID:'y1',order:1,
-        datalabels:{display:function(ctx){return ctx.dataIndex%stepV===0;},align:'top',anchor:'end',offset:4,color:'#c2410c',backgroundColor:'#ffffff',borderColor:'#f97316',borderWidth:1,borderRadius:4,padding:{top:1,bottom:1,left:4,right:4},font:{size:labelFont,weight:'bold'},formatter:function(v){return v;}}}
-    ]},
-    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:28}},
-      plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11}}},
-        tooltip:{callbacks:{label:function(c){return c.dataset.type==='bar'?(c.dataset.label+': '+c.raw+' T'):(c.dataset.label+': '+c.raw);}}}},
-      scales:{x:{ticks:{font:{size:12},color:'#64748b'},grid:{display:false}},
-        y:{beginAtZero:true,position:'left',ticks:{font:{size:12},color:'#64748b',callback:function(v){return v+'T';}},grid:{color:'#f1f5f9'},title:{display:true,text:'Kg cargados (Ton)',font:{size:10},color:'#64748b'}},
-        y1:{beginAtZero:true,position:'right',ticks:{font:{size:11},color:'#c2410c'},grid:{display:false},title:{display:true,text:'Vehículos',font:{size:10},color:'#c2410c'}}}}
-  });
-
-  lineChart('chartKlHoraHombre',labels,buckets.map(function(b){return b.klHoraHombre!==null?Math.round(b.klHoraHombre):null;}),{color:'#1e6f8f',kgData:kgs});
-
-  lineChart('chartKlMinHombre',labels,buckets.map(function(b){return b.klMinHombre!==null?parseFloat(b.klMinHombre.toFixed(1)):null;}),{color:'#1e6f8f',kgData:kgs});
-
-  lineChart('chartCargueNeto',labels,buckets.map(function(b){return b.cargueNeto;}),{color:'#1e6f8f',kgData:kgs,labelFormatter:function(v){return v!==null?minToHM(v):'';},tooltipFormatter:function(v){return minToHM(v);},yOptions:{ticks:{font:{size:12},color:'#64748b',callback:function(v){return minToHM(v);}},grid:{color:'#f1f5f9'}},
-    meta:metaCargue>0?metaCargue:null,
-    afterBody:function(i){return (buckets[i]&&buckets[i].pctCargueMeta!==null)?('Cargues dentro de la meta: '+buckets[i].pctCargueMeta+'%'):'';}});
-
-  lineChart('chartCitas',labels,buckets.map(function(b){return b.pctCitas;}),{color:'#0d9488',kgData:kgs,labelFormatter:function(v){return v!==null?v+'%':'';},tooltipFormatter:function(v){return v+'%';},yOptions:{ticks:{font:{size:12},color:'#64748b',callback:function(v){return v+'%';}},grid:{color:'#f1f5f9'},min:0,max:100}});
+function renderTablaIndicadores(){
+  if(!allData.length){document.getElementById('tbInd').innerHTML='';return;}
+  var P=tbPeriodos();
+  if(!P.length){document.getElementById('tbInd').innerHTML='<tbody><tr><td>Sin datos</td></tr></tbody>';return;}
+  if(!TB.sel||P.indexOf(TB.sel)<0)TB.sel=P[P.length-1];
+  var sel=document.getElementById('tbPeriodo');
+  sel.innerHTML=P.slice().reverse().map(function(k){return '<option value="'+k+'">'+tbPerLabel(k)+'</option>';}).join('');
+  sel.value=TB.sel;
+  document.getElementById('tbModo').value=TB.modo;document.getElementById('tbOrient').value=TB.orient;
+  HORAS=tbLeerHoras();
+  var T=tbConstruir();TB.matriz=tbMatriz(T);
+  document.getElementById('tbInd').innerHTML=tbHtml(TB.matriz);
+  document.getElementById('tbTitulo').textContent='· '+tbPerLabel(TB.sel);
+  var nota='<b>Kg despachados:</b> kg cargados del día. <b>OTIF:</b> pedidos entregados a tiempo y completos ÷ pedidos evaluados; se completa días después del cargue. <b>Kg/hora por hombre:</b> kg ÷ horas de cargue ÷ personas, promedio de los vehículos del día. <b>Día de operación:</b> número consecutivo de los días con despachos del período. <b>Costo kilo día:</b> costo de la mano de obra del día (Costos) ÷ kg despachados; <b>*</b> domingo o festivo (más alto por los recargos); «—» si el día no tiene horas completas. '
+    +'<b>Colores:</b> verde cumple la meta del OKR (Kg/hora ≥ '+T.M.kr1+', OTIF ≥ '+T.M.kr2+'%, costo ≤ $ '+T.M.kr3+' en días ordinarios), rojo no cumple. «—» gris: día sin despachos.';
+  if(!HORAS)nota+=' <b style="color:#b45309">Costo kilo día sin datos:</b> abre <a href="costos.html" target="_blank">Costos</a> una vez'+(horasSync.msg?' ('+horasSync.msg+')':'')+'.';
+  else if(HORAS.hayCosto===false)nota+=' <b style="color:#b45309">Falta subir la versión nueva de costos.html</b> para ver el costo kilo día.';
+  document.getElementById('tbNota').innerHTML=nota;
 }
+function tbCambiarModo(v){TB.modo=v;TB.sel=null;renderTablaIndicadores();}
+function tbCambiarPeriodo(v){TB.sel=v;renderTablaIndicadores();}
+function tbCambiarOrient(v){TB.orient=v;renderTablaIndicadores();}
+function tbTexto(c){return String(c.t).replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();}
+function tbTsv(){
+  var x=TB.matriz;if(!x)return '';
+  var lin=[x.enc.map(tbTexto).join('\t')];
+  x.filas.forEach(function(f){lin.push(f.map(tbTexto).join('\t'));});
+  if(x.pie)lin.push(x.pie.map(tbTexto).join('\t'));
+  return lin.join('\n');
+}
+function tbCopiar(){
+  var txt=tbTsv(),msg=document.getElementById('tbMsg');
+  var ok=function(){msg.textContent='✔ Copiado: pégalo en Excel';setTimeout(function(){msg.textContent='';},4000);};
+  var respaldo=function(){var a=document.createElement('textarea');a.value=txt;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){msg.textContent='No se pudo copiar';}document.body.removeChild(a);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,respaldo);else respaldo();
+}
+function tbImprimir(){window.print();}
 </script>
 </body>
 </html>
