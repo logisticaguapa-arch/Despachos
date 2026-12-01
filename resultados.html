@@ -568,7 +568,7 @@ var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Se
 
 /* =====================================================================================================
    TABLA DE INDICADORES POR DÍA — para pasar al tablero acrílico
-   Orden pedido: 1) Kg despachados · 2) OTIF · 3) Kg/hora · 4) Día de operación · 5) Costo kilo día
+   Orden pedido: 1) Kg despachados · 2) OTIF · 3) Kg/hora · 4) Costo del día de todo el personal · 5) Costo kilo día
    Usa su propio período (mes o semana), independiente de los filtros de arriba.
    ===================================================================================================== */
 var OTIF_COMPLETO_MIN=99;           // "completo": kg cargados >= 99 % de los kg de la OC (igual que el tablero de Entregas y el OKR)
@@ -623,15 +623,15 @@ window.addEventListener('message',function(e){
   var f=document.getElementById('ifrHoras');if(f&&f.parentNode)f.parentNode.removeChild(f);
   HORAS=tbLeerHoras();if(allData.length)renderTablaIndicadores();
 });
-/* Costo de mano de obra por kg del día (de Costos). null + motivo si no se puede calcular. */
+/* Costo de mano de obra del día (de Costos): total de todo el personal (c) y por kg (v). null + motivo si el día no tiene horas completas. */
 function tbCostoDia(iso,kg){
-  if(!HORAS)return {v:null,motivo:'Aún no hay horas cargadas en este navegador'};
+  if(!HORAS)return {c:null,v:null,motivo:'Aún no hay horas cargadas en este navegador'};
   var h=HORAS.dias[iso];
-  if(!h)return {v:null,motivo:'Sin horas registradas ese día'};
-  if(h.c===undefined)return {v:null,motivo:'Falta subir la versión nueva de Costos'};
-  if(h.i)return {v:null,motivo:'Día con horas incompletas'};
-  if(!(h.c>0)||!(kg>0))return {v:null,motivo:'Sin kg o sin costo'};
-  return {v:h.c/kg,c:h.c,kg:kg};
+  if(!h)return {c:null,v:null,motivo:'Sin horas registradas ese día'};
+  if(h.c===undefined)return {c:null,v:null,motivo:'Falta subir la versión nueva de Costos'};
+  if(h.i)return {c:null,v:null,motivo:'Día con horas incompletas'};
+  if(!(h.c>0))return {c:null,v:null,motivo:'Sin costo'};
+  return {c:h.c,v:kg>0?h.c/kg:null,kg:kg,motivo:kg>0?'':'Sin kg despachados ese día'};
 }
 
 /* ---- construcción de la tabla ---- */
@@ -640,19 +640,20 @@ function tbConstruir(){
   var dias=[],i;
   if(TB.modo==='mes'){var y=+per.slice(0,4),m=+per.slice(5,7),n=new Date(y,m,0).getDate();for(i=1;i<=n;i++)dias.push(y+'-'+p2(m)+'-'+p2(i));}
   else{var s=tbWeekStart(per);for(i=0;i<7;i++)dias.push(tbIso(new Date(s.getFullYear(),s.getMonth(),s.getDate()+i)));}
-  var M=tbMetas(),op=0,tot={kg:0,oN:0,oOk:0,khs:[],cS:0,kS:0,cO:0,kO:0};
+  var M=tbMetas(),op=0,tot={kg:0,oN:0,oOk:0,khs:[],cT:0,cS:0,kS:0,cO:0,kO:0};
   var filas=dias.map(function(iso){
     var d=D[iso],dt=new Date(iso+'T00:00:00');
-    var f={iso:iso,dow:dt.getDay(),dia:dt.getDate(),mes:dt.getMonth()+1,fest:(dt.getDay()===0||tbEsFest(iso)),esFestivo:tbEsFest(iso),kg:d?d.kg:0,op:null};
-    f.opera=f.kg>0;if(f.opera){op++;f.op=op;}
+    var f={iso:iso,dow:dt.getDay(),dia:dt.getDate(),mes:dt.getMonth()+1,fest:(dt.getDay()===0||tbEsFest(iso)),esFestivo:tbEsFest(iso),kg:d?d.kg:0};
+    f.opera=f.kg>0;if(f.opera)op++;
     f.otif=(d&&d.oN>0)?d.oOk/d.oN*100:null;
     f.kgh=(d&&d.khs.length)?avg(d.khs):null;
-    var c=tbCostoDia(iso,f.kg);f.costo=c.v;f.motivo=c.motivo||'';
+    var c=tbCostoDia(iso,f.kg);f.costo=c.v;f.costoDia=c.c;f.motivo=c.motivo||'';
     tot.kg+=f.kg;if(d){tot.oN+=d.oN;tot.oOk+=d.oOk;d.khs.forEach(function(v){tot.khs.push(v);});}
+    if(c.c!==null)tot.cT+=c.c;
     if(c.v!==null){tot.cS+=c.c;tot.kS+=c.kg;if(!f.fest){tot.cO+=c.c;tot.kO+=c.kg;}}
     return f;
   });
-  var res={kg:tot.kg,otif:tot.oN>0?tot.oOk/tot.oN*100:null,kgh:tot.khs.length?avg(tot.khs):null,dias:op,costo:tot.kS>0?tot.cS/tot.kS:null,costoOrd:tot.kO>0?tot.cO/tot.kO:null};
+  var res={kg:tot.kg,otif:tot.oN>0?tot.oOk/tot.oN*100:null,kgh:tot.khs.length?avg(tot.khs):null,dias:op,costoTotal:tot.cT>0?tot.cT:null,costo:tot.kS>0?tot.cS/tot.kS:null,costoOrd:tot.kO>0?tot.cO/tot.kO:null};
   return {filas:filas,res:res,M:M};
 }
 /* formatos */
@@ -660,6 +661,7 @@ function tbKg(v){return v>0?Math.round(v).toLocaleString('es-CO'):'—';}
 function tbPct(v){return v===null?'—':Math.round(v)+'%';}
 function tbN(v){return v===null?'—':Math.round(v).toLocaleString('es-CO');}
 function tbCosto(v){return v===null?'—':'$ '+v.toFixed(1).replace('.',',');}
+function tbPesos(v){return v===null?'—':'$ '+Math.round(v).toLocaleString('es-CO');}
 function tbFechaTxt(f){return TB_DOW[f.dow]+' '+p2(f.dia)+'/'+p2(f.mes)+(f.esFestivo?' · festivo':'');}
 
 /* Matriz de celdas {t:texto, c:clase, h:ayuda}. Las dos orientaciones comparten los mismos datos. */
@@ -668,12 +670,13 @@ function tbMatriz(T){
   var clsKgh=function(v){return v===null?'noop':(v>=M.kr1?'ok':'bad');};
   var clsOtif=function(v){return v===null?'noop':(v>=M.kr2?'ok':'bad');};
   var celdasDia=function(f){
-    if(!f.opera)return [cel('—','noop'),cel('—','noop'),cel('—','noop'),cel('—','noop'),cel('—','noop')];
+    var cDia=f.costoDia===null?cel('—','noop',f.motivo):cel(tbPesos(f.costoDia)+(f.fest?' *':''),f.fest?'fest':'');
+    if(!f.opera)return [cel('—','noop'),cel('—','noop'),cel('—','noop'),cDia,cel('—','noop',f.costoDia!==null?'Sin kg despachados ese día':f.motivo)];
     var cc=f.costo===null?cel('—','noop',f.motivo):cel(tbCosto(f.costo)+(f.fest?' *':''),f.fest?'fest':(f.costo<=M.kr3?'ok':'bad'));
-    return [cel(tbKg(f.kg)),cel(tbPct(f.otif),clsOtif(f.otif),f.otif===null?'Aún sin entregas confirmadas':''),cel(tbN(f.kgh),clsKgh(f.kgh)),cel(''+f.op),cc];
+    return [cel(tbKg(f.kg)),cel(tbPct(f.otif),clsOtif(f.otif),f.otif===null?'Aún sin entregas confirmadas':''),cel(tbN(f.kgh),clsKgh(f.kgh)),cDia,cc];
   };
-  var R=T.res,celTot=[cel(tbKg(R.kg),'tot'),cel(tbPct(R.otif),'tot'),cel(tbN(R.kgh),'tot'),cel(R.dias+' días','tot'),cel(tbCosto(R.costo),'tot','Todos los días con costo. Solo días ordinarios: '+tbCosto(R.costoOrd))];
-  var NOM=['Kg despachados','OTIF','Kg/hora por hombre','Día de operación','Costo kilo día'];
+  var R=T.res,celTot=[cel(tbKg(R.kg),'tot',R.dias+' días con despachos'),cel(tbPct(R.otif),'tot'),cel(tbN(R.kgh),'tot'),cel(tbPesos(R.costoTotal),'tot','Suma de los días con horas completas'),cel(tbCosto(R.costo),'tot','Costo de los días con kg y horas completas. Solo días ordinarios: '+tbCosto(R.costoOrd))];
+  var NOM=['Kg despachados','OTIF','Kg/hora por hombre','Costo día (todo el personal)','Costo kilo día'];
   if(TB.orient==='filas'){
     return {enc:[{t:'Fecha',c:'lbl'}].concat(NOM.map(function(n){return {t:n,c:''};})),
       filas:T.filas.map(function(f){return [cel(tbFechaTxt(f),'lbl'+(f.fest?' fest':''))].concat(celdasDia(f));}),
@@ -710,11 +713,11 @@ function renderTablaIndicadores(){
   HORAS=tbLeerHoras();
   var T=tbConstruir();TB.matriz=tbMatriz(T);
   document.getElementById('tbInd').innerHTML=tbHtml(TB.matriz);
-  document.getElementById('tbTitulo').textContent='· '+tbPerLabel(TB.sel);
-  var nota='<b>Kg despachados:</b> kg cargados del día. <b>OTIF:</b> pedidos entregados a tiempo y completos ÷ pedidos evaluados; se completa días después del cargue. <b>Kg/hora por hombre:</b> kg ÷ horas de cargue ÷ personas, promedio de los vehículos del día. <b>Día de operación:</b> número consecutivo de los días con despachos del período. <b>Costo kilo día:</b> costo de la mano de obra del día (Costos) ÷ kg despachados; <b>*</b> domingo o festivo (más alto por los recargos); «—» si el día no tiene horas completas. '
-    +'<b>Colores:</b> verde cumple la meta del OKR (Kg/hora ≥ '+T.M.kr1+', OTIF ≥ '+T.M.kr2+'%, costo ≤ $ '+T.M.kr3+' en días ordinarios), rojo no cumple. «—» gris: día sin despachos.';
-  if(!HORAS)nota+=' <b style="color:#b45309">Costo kilo día sin datos:</b> abre <a href="costos.html" target="_blank">Costos</a> una vez'+(horasSync.msg?' ('+horasSync.msg+')':'')+'.';
-  else if(HORAS.hayCosto===false)nota+=' <b style="color:#b45309">Falta subir la versión nueva de costos.html</b> para ver el costo kilo día.';
+  document.getElementById('tbTitulo').textContent='· '+tbPerLabel(TB.sel)+' · '+T.res.dias+' días con despachos';
+  var nota='<b>Kg despachados:</b> kg cargados del día. <b>OTIF:</b> pedidos entregados a tiempo y completos ÷ pedidos evaluados; se completa días después del cargue. <b>Kg/hora por hombre:</b> kg ÷ horas de cargue ÷ personas, promedio de los vehículos del día. <b>Costo día (todo el personal):</b> costo total de la mano de obra del día —sueldo, recargos y extras de todas las personas que trabajaron, valorados en Costos—. <b>Costo kilo día:</b> ese costo ÷ kg despachados. <b>*</b> domingo o festivo (más alto por los recargos). «—» si el día no tiene horas completas. '
+    +'<b>Colores:</b> verde cumple la meta del OKR (Kg/hora ≥ '+T.M.kr1+', OTIF ≥ '+T.M.kr2+'%, costo kilo ≤ $ '+T.M.kr3+' en días ordinarios), rojo no cumple. «—» gris: sin dato o sin despachos.';
+  if(!HORAS)nota+=' <b style="color:#b45309">Los costos no tienen datos:</b> abre <a href="costos.html" target="_blank">Costos</a> una vez'+(horasSync.msg?' ('+horasSync.msg+')':'')+'.';
+  else if(HORAS.hayCosto===false)nota+=' <b style="color:#b45309">Falta subir la versión nueva de costos.html</b> para ver los costos.';
   document.getElementById('tbNota').innerHTML=nota;
 }
 function tbCambiarModo(v){TB.modo=v;TB.sel=null;renderTablaIndicadores();}
