@@ -218,6 +218,10 @@ textarea{resize:vertical;min-height:54px}
   <p class="note" style="margin:-8px 0 0">Un resultado clave es el resultado; un sprint es un ciclo corto (1 a 2 semanas) para mover una causa. Cada sprint tiene un indicador líder que se mide a diario y se mueve antes que el KR. Los indicadores se calculan solos con el SYOP y el control de horas, salvo los pallet jacks, que se registran aquí. Responsable, estado, fechas, meta y acciones se editan en cada tarjeta y se guardan en este navegador.</p>
   <div id="sprints"></div>
 
+  <div class="sechead"><h2>Costo de flete por categoría y cliente</h2><p id="fcSub">—</p></div>
+  <p class="note" style="margin:-8px 0 0">Solo despachos con precio de flete, del período evaluado (sin precio = vehículo que envió un tercero: no entra a este OKR). «$ sobre la meta» = ($ por kg − meta del KR4) × kilos: es el dinero que se recupera si ese grupo llegara a la meta, y sirve para decidir por dónde empezar. Asigna la categoría de cada cliente en la tabla de clientes; se guarda en este navegador.</p>
+  <div id="fcBox"></div>
+
   <div class="sechead"><h2>Tendencia</h2><p id="tendSub">—</p></div>
   <div class="grid3">
     <div class="card"><h3>KR1 · Kg por hora por hombre</h3><div class="chartbox"><canvas id="chKR1"></canvas></div></div>
@@ -251,7 +255,7 @@ textarea{resize:vertical;min-height:54px}
       <div><dt>Resultados clave</dt><dd><ul>
         <li><b>KR1</b> Kg por hora por hombre: kg cargados ÷ (horas de cargue neto) ÷ personas de la cuadrilla, promedio por vehículo cargado. Meta: <b>mínimo 700</b>.</li>
         <li><b>KR2</b> OTIF: pedidos entregados <b>a tiempo y completos</b> ÷ pedidos evaluados. «Completo» = kg cargados ≥ 99 % de los kg de la OC. Meta: <b>mínimo 95 %</b>.</li>
-        <li><b>KR4</b> Costo de flete por kg entregado: valor del flete ÷ kilos despachados, por semana o mes, <b>solo de los despachos cuyo flete paga Guapa</b>; el resto se excluye del cálculo. Meta: <b>máximo $ 300 por kg</b>.</li>
+        <li><b>KR4</b> Costo de flete por kg entregado: valor del flete ÷ kilos despachados, por semana o mes, <b>solo de los despachos que tienen precio de flete</b>; los que no tienen precio son vehículos que envió un tercero y no entran a este OKR. Meta: <b>máximo $ 300 por kg</b>.</li>
         <li><b>KR3</b> Costo de mano de obra por kg: costo del día ÷ kg despachados, en <b>días ordinarios</b> (sin domingos ni festivos). En un período se divide el costo total entre los kg totales de esos días. Meta: <b>máximo $ 25 por kg</b>.</li>
       </ul></dd></div>
       <div><dt>Reglas</dt><dd><ul>
@@ -306,8 +310,8 @@ var OTIF_COMPLETO_MIN=99;             // "completo": kg cargados >= 99 % de los 
 var MIN_MINUTOS_VALIDOS=1;
 var METAS={kr1:700,kr2:95,kr3:25,kr4:300};
 try{var gm=JSON.parse(localStorage.getItem('okrDespachosMetasV1')||'null');if(gm){METAS.kr1=+gm.kr1||METAS.kr1;METAS.kr2=+gm.kr2||METAS.kr2;METAS.kr3=+gm.kr3||METAS.kr3;METAS.kr4=+gm.kr4||METAS.kr4;}}catch(e){}
-var FLETE_BASE='guapa';   // KR4: solo cuenta el flete que paga Guapa; el resto se excluye
-var FLETE_BASE_TXT={guapa:'solo fletes que paga Guapa'};
+var FLETE_BASE='guapa';   // KR4: solo cuenta lo que tiene precio de flete; sin precio es un vehículo de un tercero y se excluye
+var FLETE_BASE_TXT={guapa:'solo despachos con precio de flete'};
 var FLETES={},FLETES_OK=false,FLETES_GEN=null,FLETES_ERR='';
 
 var allData=[], DIAS={}, HORAS=null, modo='w', selK=null, charts={}, reintentos=0, ultimaCarga=null;
@@ -444,7 +448,7 @@ function krDefs(cur){
     {id:'KR1',key:'kr1',title:'Kg por hora por hombre',unit:'kg/h por hombre',higher:true,meta:METAS.kr1,fmt:fInt,eps:5,metaTxt:'mínimo '+fInt(METAS.kr1)+' kg/h por hombre',extra:cur.nTrucks+' vehículos con dato',short:'Kg/h por hombre'},
     {id:'KR2',key:'kr2',title:'OTIF: a tiempo y completo',unit:'%',higher:true,meta:METAS.kr2,fmt:f1,eps:0.5,metaTxt:'mínimo '+f1(METAS.kr2).replace(/,0$/,'')+'%',extra:cur.oN+' pedidos evaluados',short:'OTIF'},
     {id:'KR3',key:'kr3',title:'Costo de mano de obra por kg',unit:'$ por kg',higher:false,meta:METAS.kr3,fmt:f1,eps:0.2,metaTxt:'máximo $ '+f1(METAS.kr3).replace(/,0$/,'')+' por kg',sfx:'· días ordinarios (sin domingos ni festivos)',extra:cur.dEl+' días ordinarios con costo',short:'Costo por kg'},
-    {id:'KR4',key:'kr4',title:'Costo de flete por kg entregado',unit:'$ por kg',higher:false,meta:METAS.kr4,fmt:fInt,eps:5,metaTxt:'máximo $ '+fInt(METAS.kr4)+' por kg',sfx:'· '+FLETE_BASE_TXT[FLETE_BASE],extra:cur.fDias+' días con flete de Guapa',short:'Flete por kg'}
+    {id:'KR4',key:'kr4',title:'Costo de flete por kg entregado',unit:'$ por kg',higher:false,meta:METAS.kr4,fmt:fInt,eps:5,metaTxt:'máximo $ '+fInt(METAS.kr4)+' por kg',sfx:'· '+FLETE_BASE_TXT[FLETE_BASE],extra:cur.fDias+' días con fletes con precio',short:'Flete por kg'}
   ];
 }
 
@@ -505,6 +509,7 @@ function render(){
   try{renderTendencia(P,i,defs);}catch(e){mostrarError('Gráficas de tendencia: '+e.message);}
   try{renderDetalle(P[i],defs);}catch(e){mostrarError('Detalle por día: '+e.message);}
   try{renderSprints(P,i);}catch(e){mostrarError('Sprints: '+e.message);}
+  try{renderFleteCliente(P,i);}catch(e){mostrarError('Flete por cliente: '+e.message);}
   try{renderAvisos();}catch(e){mostrarError('Avisos: '+e.message);}
   document.getElementById('mKr1').value=METAS.kr1;document.getElementById('mKr2').value=METAS.kr2;document.getElementById('mKr3').value=METAS.kr3;document.getElementById('mKr4').value=METAS.kr4;
 }
@@ -532,6 +537,73 @@ var SPRINT_DEFS=[
   causa:'Días ordinarios con menos personas que la plantilla estándar. Con menos gente se pagan más extras o se carga menos.',
   acc:'Cubrir ausencias · evitar extras por falta de personal.'}
 ];
+/* ===== COSTO DE FLETE POR CATEGORÍA Y CLIENTE (solo despachos con precio de flete) ===== */
+var CATS=['PUNTOS DE VENTA','GRANDES SUPERFICIES','INDUSTRIA','MAYORISTA','EXPORTACION','SIN CATEGORÍA'];
+// categorías tomadas de la hoja CRITERIOS del SYOP (nombres sin tildes ni puntos)
+var CAT_DEF={'ARA CERETE':'GRANDES SUPERFICIES','ARA COTA':'GRANDES SUPERFICIES','ARA GACHANCIPA':'GRANDES SUPERFICIES','ARA GIRARDOTA':'GRANDES SUPERFICIES','EXITO BARRANQUILLA':'GRANDES SUPERFICIES','EXITO MEDELLIN':'GRANDES SUPERFICIES','JERONIMO MARTINS ARA':'GRANDES SUPERFICIES','ALMACENES EXITO':'GRANDES SUPERFICIES','ALMACENES EXITO SA':'GRANDES SUPERFICIES','ALMACENES EXITOS':'GRANDES SUPERFICIES','ALIMENTOS SAS':'INDUSTRIA','DREAM FOODS CARIBE SAS':'INDUSTRIA','FRUCOLDEX':'INDUSTRIA','FRUTAS COLOMBIANAS DE EXPORTACION SAS':'INDUSTRIA','MI SEGUNDA CASA':'INDUSTRIA','MI SEGUNDA CASA 2':'INDUSTRIA','DINALFRUT':'INDUSTRIA','DINALFRUTS':'INDUSTRIA','PRODUCTOS DEL CAMPO SAN GREGORIO':'INDUSTRIA','NINI JOHANA PINZON NINO':'INDUSTRIA','AGRICOLA GUAPA SAS':'PUNTOS DE VENTA','MONTERIA REPARTO':'PUNTOS DE VENTA','PDV APARTADO':'PUNTOS DE VENTA','PDV CARTAGENA':'PUNTOS DE VENTA','PDV MEDELLIN':'PUNTOS DE VENTA','PDV MONTERIA':'PUNTOS DE VENTA','PDV SINCELEJO':'PUNTOS DE VENTA','SINCELEJO REPARTO':'PUNTOS DE VENTA','GLOBAL CITRUS GROUP':'EXPORTACION','GRUPO EXPORTADOR DEL CARIBE SAS':'EXPORTACION','COMERCIALIZADORA INTERNACIONAL GRUPO EXPORTADOR DEL CARIBE SAS':'EXPORTACION'};
+var CAT_USR={};
+try{CAT_USR=JSON.parse(localStorage.getItem('okrCategoriasClienteV1')||'{}')||{};}catch(e){CAT_USR={};}
+var FCLI=[],FCLI_OK=false,FCLI_ERR='',FCLI_GEN=null,FC_CTX=null,FC_NOMBRES=[];
+function normCli(s){return String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\./g,'').replace(/\s+/g,' ').trim();}
+function catDe(n){var u=CAT_USR[n];if(u&&CATS.indexOf(u)>=0)return u;return CAT_DEF[n]||'SIN CATEGORÍA';}
+function fcCat(idx,v){var n=FC_NOMBRES[idx];if(!n||CATS.indexOf(v)<0)return;CAT_USR[n]=v;try{localStorage.setItem('okrCategoriasClienteV1',JSON.stringify(CAT_USR));}catch(e){}if(FC_CTX)renderFleteCliente(FC_CTX.P,FC_CTX.i);}
+async function cargarFletesCli(){
+  try{
+    var r=await fetch('datos/fletes_cliente.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status===404?'todavía no se ha publicado el archivo por cliente (ejecuta el script de fletes con PUBLICAR_CLIENTES en true)':'HTTP '+r.status);
+    var j=await r.json();
+    if(!j||!Array.isArray(j.filas)||!j.filas.length)throw new Error('el archivo no trae filas');
+    FCLI=j.filas;FCLI_OK=true;FCLI_GEN=j.generado||null;FCLI_ERR='';
+  }catch(e){FCLI_OK=false;FCLI_ERR=e.message||String(e);}
+  if(FC_CTX)try{renderFleteCliente(FC_CTX.P,FC_CTX.i);}catch(e){mostrarError('Flete por cliente: '+e.message);}
+}
+function fM(v){return (v<0?'−':'')+(Math.abs(v)/1e6).toLocaleString('es-CO',{minimumFractionDigits:1,maximumFractionDigits:1})+' M';}
+function renderFleteCliente(P,i){
+  FC_CTX={P:P,i:i};
+  var box=document.getElementById('fcBox'),sub=document.getElementById('fcSub');if(!box)return;
+  var META=METAS.kr4;
+  if(!FCLI_OK){sub.textContent='';box.innerHTML='<div class="card empty">'+esc(FCLI_ERR||'Cargando…')+'</div>';return;}
+  var set={};P[i].isos.forEach(function(x){set[x]=1;});
+  var rows=FCLI.filter(function(r){return r.g===1&&set[r.d];});
+  sub.textContent=perLabel(P[i].k)+' · '+rows.length+' registros'+(FCLI_GEN?' · actualizado '+FCLI_GEN.replace('T',' ').slice(0,16):'');
+  if(!rows.length){box.innerHTML='<div class="card empty">No hay fletes de Guapa por cliente en este período.</div>';return;}
+  function acum(m,k,r,extra){var o=m[k]||(m[k]=Object.assign({v:0,kg:0,fl:0},extra||{}));o.v+=r.v;o.kg+=r.kg;o.fl+=r.fl;return o;}
+  var porCat={},porCli={},porDes={},porCD={},tot={v:0,kg:0,fl:0};
+  rows.forEach(function(r){
+    var n=normCli(r.c),cat=catDe(n),des=normCli(r.x)||'SIN DESTINO';
+    tot.v+=r.v;tot.kg+=r.kg;tot.fl+=r.fl;
+    acum(porCat,cat,r,{cat:cat});
+    var c=acum(porCli,n,r,{n:n,nombre:r.c||'(sin cliente)',cat:cat,des:{}});c.des[des]=(c.des[des]||0)+r.kg;
+    acum(porDes,des,r,{des:des});
+    acum(porCD,n+'|'+des,r,{n:n,nombre:r.c||'(sin cliente)',cat:cat,des:des});
+  });
+  var pkg=function(o){return o.kg>0?o.fl/o.kg:null;};
+  var sob=function(o){return o.kg>0?(o.fl/o.kg-META)*o.kg:0;};
+  var clsP=function(v){return v===null?'':(v>META?'color:var(--bad);font-weight:700':'color:var(--ok);font-weight:700');};
+  var clsS=function(v){return v>0?'color:var(--bad);font-weight:700':'color:var(--ok)';};
+  var th='<th>',R='style="text-align:right"';
+  // A) por categoría
+  var cats=Object.keys(porCat).map(function(k){return porCat[k];}).sort(function(a,b){return sob(b)-sob(a);});
+  var hA='<div class="card"><h3 style="margin:0 0 4px;font-family:var(--f-display);font-size:19px">Por categoría</h3><div class="tbl"><table><thead><tr><th>Categoría</th><th '+R+'>Viajes</th><th '+R+'>Kg</th><th '+R+'>Flete $</th><th '+R+'>$ por kg</th><th '+R+'>Kg por viaje</th><th '+R+'>$ sobre la meta</th><th '+R+'>% del flete</th></tr></thead><tbody>'
+   +cats.map(function(o){return '<tr><td><b>'+esc(o.cat)+'</b></td><td '+R+'>'+fInt(o.v)+'</td><td '+R+'>'+fInt(o.kg)+'</td><td '+R+'>'+fM(o.fl)+'</td><td '+R+' style="'+clsP(pkg(o))+'">'+fInt(pkg(o))+'</td><td '+R+'>'+fInt(o.kg/o.v)+'</td><td '+R+' style="'+clsS(sob(o))+'">'+fM(sob(o))+'</td><td '+R+'>'+f1(o.fl/tot.fl*100)+'%</td></tr>';}).join('')
+   +'<tr style="border-top:2px solid var(--line);font-weight:700"><td>Total (KR4)</td><td '+R+'>'+fInt(tot.v)+'</td><td '+R+'>'+fInt(tot.kg)+'</td><td '+R+'>'+fM(tot.fl)+'</td><td '+R+' style="'+clsP(pkg(tot))+'">'+fInt(pkg(tot))+'</td><td '+R+'>'+fInt(tot.kg/tot.v)+'</td><td '+R+' style="'+clsS(sob(tot))+'">'+fM(sob(tot))+'</td><td '+R+'>100%</td></tr></tbody></table></div></div>';
+  // B) por cliente
+  var clis=Object.keys(porCli).map(function(k){return porCli[k];}).sort(function(a,b){return sob(b)-sob(a);});
+  FC_NOMBRES=clis.map(function(c){return c.n;});
+  var hB='<div class="card"><h3 style="margin:0 0 4px;font-family:var(--f-display);font-size:19px">Por cliente</h3><div class="tbl"><table><thead><tr><th>Cliente</th><th>Categoría</th><th>Destino principal</th><th '+R+'>Viajes</th><th '+R+'>Kg</th><th '+R+'>Kg por viaje</th><th '+R+'>$ por kg</th><th '+R+'>$ sobre la meta</th><th '+R+'>% del flete</th></tr></thead><tbody>'
+   +clis.map(function(c,ix){var dp=Object.keys(c.des).sort(function(a,b){return c.des[b]-c.des[a];})[0];var nd=Object.keys(c.des).length;
+     return '<tr><td><b>'+esc(c.nombre)+'</b></td><td><select onchange="fcCat('+ix+',this.value)">'+CATS.map(function(k){return '<option'+(k===c.cat?' selected':'')+'>'+k+'</option>';}).join('')+'</select></td><td>'+esc(dp)+(nd>1?' <span style="color:var(--muted)">+'+(nd-1)+'</span>':'')+'</td><td '+R+'>'+fInt(c.v)+'</td><td '+R+'>'+fInt(c.kg)+'</td><td '+R+'>'+fInt(c.kg/c.v)+'</td><td '+R+' style="'+clsP(pkg(c))+'">'+fInt(pkg(c))+'</td><td '+R+' style="'+clsS(sob(c))+'">'+fM(sob(c))+'</td><td '+R+'>'+f1(c.fl/tot.fl*100)+'%</td></tr>';}).join('')
+   +'</tbody></table></div></div>';
+  // C) cliente por destino, contra el promedio del mismo destino
+  var cd=Object.keys(porCD).map(function(k){var o=porCD[k],d=porDes[o.des],resto={kg:d.kg-o.kg,fl:d.fl-o.fl};
+      o.prom=resto.kg>0?resto.fl/resto.kg:null;o.brecha=o.prom===null?0:(pkg(o)-o.prom)*o.kg;return o;})
+    .filter(function(o){return o.prom!==null&&o.kg>0;}).sort(function(a,b){return b.brecha-a.brecha;}).slice(0,15);
+  var hC='<div class="card"><h3 style="margin:0 0 4px;font-family:var(--f-display);font-size:19px">Cliente por destino frente al resto del mismo destino</h3><div class="note">El destino fija gran parte del precio, así que cada cliente se compara solo contra los demás clientes que van a ese mismo destino. «Brecha» = ($ por kg del cliente − $ por kg de los demás en ese destino) × kilos del cliente. Un kg por viaje bajo suele indicar carga incompleta del vehículo.</div><div class="tbl"><table><thead><tr><th>Cliente</th><th>Destino</th><th>Categoría</th><th '+R+'>Viajes</th><th '+R+'>Kg por viaje</th><th '+R+'>$ por kg</th><th '+R+'>Resto del destino</th><th '+R+'>Brecha</th></tr></thead><tbody>'
+   +(cd.length?cd.map(function(o){return '<tr><td><b>'+esc(o.nombre)+'</b></td><td>'+esc(o.des)+'</td><td>'+esc(o.cat)+'</td><td '+R+'>'+fInt(o.v)+'</td><td '+R+'>'+fInt(o.kg/o.v)+'</td><td '+R+' style="'+clsP(pkg(o))+'">'+fInt(pkg(o))+'</td><td '+R+'>'+fInt(o.prom)+'</td><td '+R+' style="'+clsS(o.brecha)+'">'+fM(o.brecha)+'</td></tr>';}).join(''):'<tr><td colspan="8" style="color:var(--muted)">No hay destinos con más de un cliente en este período.</td></tr>')
+   +'</tbody></table></div></div>';
+  box.innerHTML='<div style="display:flex;flex-direction:column;gap:14px">'+hA+hB+hC+'</div>';
+}
+
 var KR_NOMBRES={KR1:'KR1 · Kg por hora por hombre',KR2:'KR2 · OTIF',KR3:'KR3 · Costo de mano de obra por kg'};
 var SPR={};
 try{SPR=JSON.parse(localStorage.getItem('okrSprintsV1')||'{}')||{};}catch(e){SPR={};}
@@ -770,7 +842,9 @@ function iniciar(){
   document.getElementById('selPeriodo').addEventListener('change',function(){selK=this.value;render();});
   cargar();
   cargarFletes();
+  cargarFletesCli();
   setInterval(cargarFletes,10*60*1000);
+  setInterval(cargarFletesCli,10*60*1000);
   setTimeout(sincronizarHoras,2500);
   setInterval(sincronizarHoras,10*60*1000);
   setInterval(cargar,5*60*1000);
