@@ -241,7 +241,6 @@ textarea{resize:vertical;min-height:54px}
       <label>KR2 · OTIF % (mínimo)<input type="number" id="mKr2" min="1" max="100" step="0.5"></label>
       <label>KR3 · Costo por kg $ (máximo)<input type="number" id="mKr3" min="1" step="0.5"></label>
       <label>KR4 · Flete por kg $ (máximo)<input type="number" id="mKr4" min="1" step="1"></label>
-      <label>KR4 · Kilos para dividir el flete<select id="mFleteBase"><option value="todos">Todos los kg despachados</option><option value="guapa">Solo fletes que paga Guapa</option><option value="conflete">Solo despachos con flete</option></select></label>
     </div>
     <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="button" onclick="guardarMetas()">Guardar metas</button><span class="note" id="metasMsg">Se guardan en este navegador.</span></div>
   </details>
@@ -252,7 +251,7 @@ textarea{resize:vertical;min-height:54px}
       <div><dt>Resultados clave</dt><dd><ul>
         <li><b>KR1</b> Kg por hora por hombre: kg cargados ÷ (horas de cargue neto) ÷ personas de la cuadrilla, promedio por vehículo cargado. Meta: <b>mínimo 700</b>.</li>
         <li><b>KR2</b> OTIF: pedidos entregados <b>a tiempo y completos</b> ÷ pedidos evaluados. «Completo» = kg cargados ≥ 99 % de los kg de la OC. Meta: <b>mínimo 95 %</b>.</li>
-        <li><b>KR4</b> Costo de flete por kg entregado: valor del flete ÷ kilos despachados, por semana o mes. Por defecto se dividen entre <b>todos los kilos despachados</b>; en «Metas del OKR» se puede cambiar a solo los fletes que paga Guapa o solo los despachos con flete (la tarjeta muestra siempre las otras dos cifras). Meta: <b>máximo $ 300 por kg</b>.</li>
+        <li><b>KR4</b> Costo de flete por kg entregado: valor del flete ÷ kilos despachados, por semana o mes, <b>solo de los despachos cuyo flete paga Guapa</b>; el resto se excluye del cálculo. Meta: <b>máximo $ 300 por kg</b>.</li>
         <li><b>KR3</b> Costo de mano de obra por kg: costo del día ÷ kg despachados, en <b>días ordinarios</b> (sin domingos ni festivos). En un período se divide el costo total entre los kg totales de esos días. Meta: <b>máximo $ 25 por kg</b>.</li>
       </ul></dd></div>
       <div><dt>Reglas</dt><dd><ul>
@@ -307,10 +306,8 @@ var OTIF_COMPLETO_MIN=99;             // "completo": kg cargados >= 99 % de los 
 var MIN_MINUTOS_VALIDOS=1;
 var METAS={kr1:700,kr2:95,kr3:25,kr4:300};
 try{var gm=JSON.parse(localStorage.getItem('okrDespachosMetasV1')||'null');if(gm){METAS.kr1=+gm.kr1||METAS.kr1;METAS.kr2=+gm.kr2||METAS.kr2;METAS.kr3=+gm.kr3||METAS.kr3;METAS.kr4=+gm.kr4||METAS.kr4;}}catch(e){}
-/* KR4: ¿entre cuántos kilos se divide el flete?  todos = todos los kilos despachados · guapa = solo fletes que paga Guapa · conflete = solo despachos con flete */
-var FLETE_BASE='todos';
-try{var fb=localStorage.getItem('okrDespachosFleteBaseV1');if(fb==='todos'||fb==='guapa'||fb==='conflete')FLETE_BASE=fb;}catch(e){}
-var FLETE_BASE_TXT={todos:'todos los kg despachados',guapa:'solo fletes que paga Guapa',conflete:'solo despachos con flete'};
+var FLETE_BASE='guapa';   // KR4: solo cuenta el flete que paga Guapa; el resto se excluye
+var FLETE_BASE_TXT={guapa:'solo fletes que paga Guapa'};
 var FLETES={},FLETES_OK=false,FLETES_GEN=null,FLETES_ERR='';
 
 var allData=[], DIAS={}, HORAS=null, modo='w', selK=null, charts={}, reintentos=0, ultimaCarga=null;
@@ -401,8 +398,8 @@ function costoDia(iso){
 function fleteAgg(isos){
   var t={fl:0,kg:0,flG:0,kgG:0,kgF:0,dias:0};
   isos.forEach(function(iso){var f=FLETES[iso];if(!f)return;t.fl+=f.fl;t.kg+=f.kg;t.flG+=f.flG;t.kgG+=f.kgG;t.kgF+=f.kgF;t.dias++;});
-  var todos=t.kg>0?t.fl/t.kg:null,guapa=t.kgG>0?t.flG/t.kgG:null,conflete=t.kgF>0?t.fl/t.kgF:null;
-  return {kr4:FLETE_BASE==='guapa'?guapa:(FLETE_BASE==='conflete'?conflete:todos),k4todos:todos,k4guapa:guapa,k4conflete:conflete,fDias:t.dias,fKg:t.kg,fFl:t.fl};
+  var guapa=t.kgG>0?t.flG/t.kgG:null;
+  return {kr4:guapa,fDias:t.dias,fKg:t.kgG,fFl:t.flG};
 }
 function agg(isos){
   var khs=[],oN=0,oOk=0,veh=0,kg=0,cS=0,kS=0,dEl=0;
@@ -411,7 +408,7 @@ function agg(isos){
     var e=costoDia(iso);if(e.ok){cS+=e.c;kS+=e.kg;dEl++;}
   });
   var f=fleteAgg(isos);
-  return {kr1:khs.length?avg(khs):null,kr2:oN?oOk/oN*100:null,kr3:kS>0?cS/kS:null,kr4:f.kr4,k4todos:f.k4todos,k4guapa:f.k4guapa,k4conflete:f.k4conflete,fDias:f.fDias,fKg:f.fKg,veh:veh,kg:kg,oN:oN,dEl:dEl,nTrucks:khs.length};
+  return {kr1:khs.length?avg(khs):null,kr2:oN?oOk/oN*100:null,kr3:kS>0?cS/kS:null,kr4:f.kr4,fDias:f.fDias,fKg:f.fKg,veh:veh,kg:kg,oN:oN,dEl:dEl,nTrucks:khs.length};
 }
 /* El período por defecto es el más reciente que ya tiene datos de los tres resultados clave. La semana en curso todavía no puede
    tenerlos: el OTIF necesita la entrega confirmada en destino (días después) y el costo necesita las horas del día cerrado. */
@@ -447,7 +444,7 @@ function krDefs(cur){
     {id:'KR1',key:'kr1',title:'Kg por hora por hombre',unit:'kg/h por hombre',higher:true,meta:METAS.kr1,fmt:fInt,eps:5,metaTxt:'mínimo '+fInt(METAS.kr1)+' kg/h por hombre',extra:cur.nTrucks+' vehículos con dato',short:'Kg/h por hombre'},
     {id:'KR2',key:'kr2',title:'OTIF: a tiempo y completo',unit:'%',higher:true,meta:METAS.kr2,fmt:f1,eps:0.5,metaTxt:'mínimo '+f1(METAS.kr2).replace(/,0$/,'')+'%',extra:cur.oN+' pedidos evaluados',short:'OTIF'},
     {id:'KR3',key:'kr3',title:'Costo de mano de obra por kg',unit:'$ por kg',higher:false,meta:METAS.kr3,fmt:f1,eps:0.2,metaTxt:'máximo $ '+f1(METAS.kr3).replace(/,0$/,'')+' por kg',sfx:'· días ordinarios (sin domingos ni festivos)',extra:cur.dEl+' días ordinarios con costo',short:'Costo por kg'},
-    {id:'KR4',key:'kr4',title:'Costo de flete por kg entregado',unit:'$ por kg',higher:false,meta:METAS.kr4,fmt:fInt,eps:5,metaTxt:'máximo $ '+fInt(METAS.kr4)+' por kg',sfx:'· '+FLETE_BASE_TXT[FLETE_BASE],extra:'Solo Guapa: $ '+fInt(cur.k4guapa)+' · Solo con flete: $ '+fInt(cur.k4conflete),short:'Flete por kg'}
+    {id:'KR4',key:'kr4',title:'Costo de flete por kg entregado',unit:'$ por kg',higher:false,meta:METAS.kr4,fmt:fInt,eps:5,metaTxt:'máximo $ '+fInt(METAS.kr4)+' por kg',sfx:'· '+FLETE_BASE_TXT[FLETE_BASE],extra:cur.fDias+' días con flete de Guapa',short:'Flete por kg'}
   ];
 }
 
@@ -509,7 +506,7 @@ function render(){
   try{renderDetalle(P[i],defs);}catch(e){mostrarError('Detalle por día: '+e.message);}
   try{renderSprints(P,i);}catch(e){mostrarError('Sprints: '+e.message);}
   try{renderAvisos();}catch(e){mostrarError('Avisos: '+e.message);}
-  document.getElementById('mKr1').value=METAS.kr1;document.getElementById('mKr2').value=METAS.kr2;document.getElementById('mKr3').value=METAS.kr3;document.getElementById('mKr4').value=METAS.kr4;document.getElementById('mFleteBase').value=FLETE_BASE;
+  document.getElementById('mKr1').value=METAS.kr1;document.getElementById('mKr2').value=METAS.kr2;document.getElementById('mKr3').value=METAS.kr3;document.getElementById('mKr4').value=METAS.kr4;
 }
 
 /* ===== SPRINTS: causas que mueven cada resultado clave, con un indicador líder medible ===== */
@@ -525,16 +522,13 @@ var SPRINT_DEFS=[
  {id:'S3',kr:'KR1',titulo:'Cumplimiento de citas de los vehículos',ind:'citas',unit:'% a tiempo',higher:true,meta:92,
   causa:'Si el vehículo no llega a la cita, la cuadrilla queda parada y ese tiempo no es efectivo de cargue. También afecta el OTIF. Meta propuesta: menos de 8 % de vehículos tardíos (hoy cerca de 16 %).',
   acc:'Confirmar la cita con el conductor el día anterior · registrar la causa del retraso · agendar según capacidad de cuadrilla.'},
- {id:'S4',kr:'KR1',titulo:'Menos espera de vehículos en muelle',ind:'espera',unit:'min de espera',higher:false,meta:45,
-  causa:'Tiempo entre la llegada del vehículo y el inicio del cargue (fruta o muelle no listos). Meta propuesta: ajústala con la línea base de las primeras semanas.',
-  acc:'Tener la fruta lista antes de la cita · asignar muelle por anticipado.'},
- {id:'S5',kr:'KR2',titulo:'Cargue completo',ind:'completo',unit:'% completos',higher:true,meta:95,
+ {id:'S4',kr:'KR2',titulo:'Cargue completo',ind:'completo',unit:'% completos',higher:true,meta:95,
   causa:'Un pedido solo es OTIF si se carga completo (kg cargados ≥ 99 % de la OC).',
   acc:'Fruta suficiente antes de abrir el cargue · revisar faltantes al cierre de cada vehículo.'},
- {id:'S6',kr:'KR2',titulo:'Entrega a tiempo y causales',ind:'atiempo',unit:'% a tiempo',higher:true,meta:95,
+ {id:'S5',kr:'KR2',titulo:'Entrega a tiempo y causales',ind:'atiempo',unit:'% a tiempo',higher:true,meta:95,
   causa:'Atacar la causal que más se repite entre los incumplimientos (se muestra la principal del período).',
   acc:'Plan de acción para la causal principal · seguimiento semanal de causales.'},
- {id:'S7',kr:'KR3',titulo:'Plantilla completa todos los días',ind:'diasInc',unit:'días con menos personas',higher:false,meta:0,
+ {id:'S6',kr:'KR3',titulo:'Plantilla completa todos los días',ind:'diasInc',unit:'días con menos personas',higher:false,meta:0,
   causa:'Días ordinarios con menos personas que la plantilla estándar. Con menos gente se pagan más extras o se carga menos.',
   acc:'Cubrir ausencias · evitar extras por falta de personal.'}
 ];
@@ -716,8 +710,7 @@ function guardarMetas(){
   var a=+document.getElementById('mKr1').value,b=+document.getElementById('mKr2').value,c=+document.getElementById('mKr3').value,d4=+document.getElementById('mKr4').value;
   if(!(a>0&&b>0&&c>0&&d4>0)){document.getElementById('metasMsg').textContent='Revisa los valores: deben ser números mayores que cero.';return;}
   METAS={kr1:a,kr2:b,kr3:c,kr4:d4};
-  FLETE_BASE=document.getElementById('mFleteBase').value;
-  try{localStorage.setItem('okrDespachosMetasV1',JSON.stringify(METAS));localStorage.setItem('okrDespachosFleteBaseV1',FLETE_BASE);}catch(e){}
+  try{localStorage.setItem('okrDespachosMetasV1',JSON.stringify(METAS));}catch(e){}
   document.getElementById('metasMsg').textContent='Metas guardadas en este navegador.';
   render();
 }
