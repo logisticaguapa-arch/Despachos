@@ -218,8 +218,8 @@ textarea{resize:vertical;min-height:54px}
   <p class="note" style="margin:-8px 0 0">Un resultado clave es el resultado; un sprint es un ciclo corto (1 a 2 semanas) para mover una causa. Cada sprint tiene un indicador líder que se mide a diario y se mueve antes que el KR. Los indicadores se calculan solos con el SYOP y el control de horas, salvo los pallet jacks, que se registran aquí. Responsable, estado, fechas, meta y acciones se editan en cada tarjeta y se guardan en este navegador.</p>
   <div id="sprints"></div>
 
-  <div class="sechead"><h2>Costo de flete por categoría y cliente</h2><p id="fcSub">—</p></div>
-  <p class="note" style="margin:-8px 0 0">Solo despachos con precio de flete, del período evaluado (sin precio = vehículo que envió un tercero: no entra a este OKR). «$ sobre la meta» = ($ por kg − meta del KR4) × kilos: es el dinero que se recupera si ese grupo llegara a la meta, y sirve para decidir por dónde empezar. Asigna la categoría de cada cliente en la tabla de clientes; se guarda en este navegador.</p>
+  <div class="sechead"><h2>Costo de entregar un kilo por cliente</h2><p id="fcSub">—</p></div>
+  <p class="note" style="margin:-8px 0 0">Flete pagado ÷ kilos entregados, solo de despachos con precio de flete (sin precio = vehículo de un tercero, fuera de este OKR). «Costo por kg entregado» es el flete total (incluye extras de ruta, parqueadero, canastas, entrada y descargue); «Flete solo carga» es solo el flete del viaje. En rojo, los clientes por encima de la meta del KR4.</p>
   <div id="fcBox"></div>
 
   <div class="sechead"><h2>Tendencia</h2><p id="tendSub">—</p></div>
@@ -567,11 +567,11 @@ function renderFleteCliente(P,i){
   var rows=FCLI.filter(function(r){return r.g===1&&set[r.d];});
   sub.textContent=perLabel(P[i].k)+' · '+rows.length+' registros'+(FCLI_GEN?' · actualizado '+FCLI_GEN.replace('T',' ').slice(0,16):'');
   if(!rows.length){box.innerHTML='<div class="card empty">No hay fletes de Guapa por cliente en este período.</div>';return;}
-  function acum(m,k,r,extra){var o=m[k]||(m[k]=Object.assign({v:0,kg:0,fl:0},extra||{}));o.v+=r.v;o.kg+=r.kg;o.fl+=r.fl;return o;}
-  var porCat={},porCli={},porDes={},porCD={},tot={v:0,kg:0,fl:0};
+  function acum(m,k,r,extra){var o=m[k]||(m[k]=Object.assign({v:0,kg:0,fl:0,fc:0},extra||{}));o.v+=r.v;o.kg+=r.kg;o.fl+=r.fl;o.fc+=(+r.fc||0);return o;}
+  var porCat={},porCli={},porDes={},porCD={},tot={v:0,kg:0,fl:0,fc:0};
   rows.forEach(function(r){
     var n=normCli(r.c),cat=catDe(n),des=normCli(r.x)||'SIN DESTINO';
-    tot.v+=r.v;tot.kg+=r.kg;tot.fl+=r.fl;
+    tot.v+=r.v;tot.kg+=r.kg;tot.fl+=r.fl;tot.fc+=(+r.fc||0);
     acum(porCat,cat,r,{cat:cat});
     var c=acum(porCli,n,r,{n:n,nombre:r.c||'(sin cliente)',cat:cat,des:{}});c.des[des]=(c.des[des]||0)+r.kg;
     acum(porDes,des,r,{des:des});
@@ -582,25 +582,12 @@ function renderFleteCliente(P,i){
   var clsP=function(v){return v===null?'':(v>META?'color:var(--bad);font-weight:700':'color:var(--ok);font-weight:700');};
   var clsS=function(v){return v>0?'color:var(--bad);font-weight:700':'color:var(--ok)';};
   var th='<th>',R='style="text-align:right"';
-  // A) por categoría
-  var cats=Object.keys(porCat).map(function(k){return porCat[k];}).sort(function(a,b){return sob(b)-sob(a);});
-  var hA='<div class="card"><h3 style="margin:0 0 4px;font-family:var(--f-display);font-size:19px">Por categoría</h3><div class="tbl"><table><thead><tr><th>Categoría</th><th '+R+'>Viajes</th><th '+R+'>Kg</th><th '+R+'>Flete $</th><th '+R+'>$ por kg</th><th '+R+'>Kg por viaje</th><th '+R+'>$ sobre la meta</th><th '+R+'>% del flete</th></tr></thead><tbody>'
-   +cats.map(function(o){return '<tr><td><b>'+esc(o.cat)+'</b></td><td '+R+'>'+fInt(o.v)+'</td><td '+R+'>'+fInt(o.kg)+'</td><td '+R+'>'+fM(o.fl)+'</td><td '+R+' style="'+clsP(pkg(o))+'">'+fInt(pkg(o))+'</td><td '+R+'>'+fInt(o.kg/o.v)+'</td><td '+R+' style="'+clsS(sob(o))+'">'+fM(sob(o))+'</td><td '+R+'>'+f1(o.fl/tot.fl*100)+'%</td></tr>';}).join('')
-   +'<tr style="border-top:2px solid var(--line);font-weight:700"><td>Total (KR4)</td><td '+R+'>'+fInt(tot.v)+'</td><td '+R+'>'+fInt(tot.kg)+'</td><td '+R+'>'+fM(tot.fl)+'</td><td '+R+' style="'+clsP(pkg(tot))+'">'+fInt(pkg(tot))+'</td><td '+R+'>'+fInt(tot.kg/tot.v)+'</td><td '+R+' style="'+clsS(sob(tot))+'">'+fM(sob(tot))+'</td><td '+R+'>100%</td></tr></tbody></table></div></div>';
-  // B) por cliente
-  var clis=Object.keys(porCli).map(function(k){return porCli[k];}).sort(function(a,b){return sob(b)-sob(a);});
-  FC_NOMBRES=clis.map(function(c){return c.n;});
-  var hB='<div class="card"><h3 style="margin:0 0 4px;font-family:var(--f-display);font-size:19px">Por cliente</h3><div class="tbl"><table><thead><tr><th>Cliente</th><th>Categoría</th><th>Destino principal</th><th '+R+'>Viajes</th><th '+R+'>Kg</th><th '+R+'>Kg por viaje</th><th '+R+'>$ por kg</th><th '+R+'>$ sobre la meta</th><th '+R+'>% del flete</th></tr></thead><tbody>'
-   +clis.map(function(c,ix){var dp=Object.keys(c.des).sort(function(a,b){return c.des[b]-c.des[a];})[0];var nd=Object.keys(c.des).length;
-     return '<tr><td><b>'+esc(c.nombre)+'</b></td><td><select onchange="fcCat('+ix+',this.value)">'+CATS.map(function(k){return '<option'+(k===c.cat?' selected':'')+'>'+k+'</option>';}).join('')+'</select></td><td>'+esc(dp)+(nd>1?' <span style="color:var(--muted)">+'+(nd-1)+'</span>':'')+'</td><td '+R+'>'+fInt(c.v)+'</td><td '+R+'>'+fInt(c.kg)+'</td><td '+R+'>'+fInt(c.kg/c.v)+'</td><td '+R+' style="'+clsP(pkg(c))+'">'+fInt(pkg(c))+'</td><td '+R+' style="'+clsS(sob(c))+'">'+fM(sob(c))+'</td><td '+R+'>'+f1(c.fl/tot.fl*100)+'%</td></tr>';}).join('')
-   +'</tbody></table></div></div>';
-  // C) cliente por destino, contra el promedio del mismo destino
-  var cd=Object.keys(porCD).map(function(k){var o=porCD[k],d=porDes[o.des],resto={kg:d.kg-o.kg,fl:d.fl-o.fl};
-      o.prom=resto.kg>0?resto.fl/resto.kg:null;o.brecha=o.prom===null?0:(pkg(o)-o.prom)*o.kg;return o;})
-    .filter(function(o){return o.prom!==null&&o.kg>0;}).sort(function(a,b){return b.brecha-a.brecha;}).slice(0,15);
-  var hC='<div class="card"><h3 style="margin:0 0 4px;font-family:var(--f-display);font-size:19px">Cliente por destino frente al resto del mismo destino</h3><div class="note">El destino fija gran parte del precio, así que cada cliente se compara solo contra los demás clientes que van a ese mismo destino. «Brecha» = ($ por kg del cliente − $ por kg de los demás en ese destino) × kilos del cliente. Un kg por viaje bajo suele indicar carga incompleta del vehículo.</div><div class="tbl"><table><thead><tr><th>Cliente</th><th>Destino</th><th>Categoría</th><th '+R+'>Viajes</th><th '+R+'>Kg por viaje</th><th '+R+'>$ por kg</th><th '+R+'>Resto del destino</th><th '+R+'>Brecha</th></tr></thead><tbody>'
-   +(cd.length?cd.map(function(o){return '<tr><td><b>'+esc(o.nombre)+'</b></td><td>'+esc(o.des)+'</td><td>'+esc(o.cat)+'</td><td '+R+'>'+fInt(o.v)+'</td><td '+R+'>'+fInt(o.kg/o.v)+'</td><td '+R+' style="'+clsP(pkg(o))+'">'+fInt(pkg(o))+'</td><td '+R+'>'+fInt(o.prom)+'</td><td '+R+' style="'+clsS(o.brecha)+'">'+fM(o.brecha)+'</td></tr>';}).join(''):'<tr><td colspan="8" style="color:var(--muted)">No hay destinos con más de un cliente en este período.</td></tr>')
-   +'</tbody></table></div></div>';
+  // Una sola tabla: cuánto cuesta entregar un kilo a cada cliente (de mayor a menor)
+  var clis=Object.keys(porCli).map(function(k){return porCli[k];}).filter(function(c){return c.kg>0;}).sort(function(a,b){return pkg(b)-pkg(a);});
+  var hB='<div class="card"><div class="tbl"><table><thead><tr><th>Cliente</th><th '+R+'>Costo por kg entregado</th><th '+R+'>Flete solo carga por kg</th></tr></thead><tbody>'
+   +clis.map(function(c){return '<tr><td><b>'+esc(c.nombre)+'</b></td><td '+R+' style="'+clsP(pkg(c))+'">$ '+fInt(pkg(c))+'</td><td '+R+'>'+(tot.fc>0?'$ '+fInt(c.fc/c.kg):'—')+'</td></tr>';}).join('')
+   +'<tr style="border-top:2px solid var(--line);font-weight:700"><td>Total (KR4)</td><td '+R+' style="'+clsP(pkg(tot))+'">$ '+fInt(pkg(tot))+'</td><td '+R+'>'+(tot.fc>0?'$ '+fInt(tot.fc/tot.kg):'—')+'</td></tr></tbody></table></div></div>';
+  var hA='',hC='';
   box.innerHTML='<div style="display:flex;flex-direction:column;gap:14px">'+hA+hB+hC+'</div>';
 }
 
