@@ -262,7 +262,6 @@ textarea{resize:vertical;min-height:54px}
         <li>Seguimiento semanal; revisión mensual.</li>
         <li><b>Sprints:</b> ciclos de 1 a 2 semanas sobre una causa de cada KR. Se evalúa si el indicador líder mejoró y si el KR se movió; si el indicador líder mejora y el KR no, la causa elegida no era la principal.</li>
         <li>Un vehículo llega «a tiempo» si llega hasta 15 min después de su cita. Las horas de retraso son un tope de la cuadrilla parada: si atendía otro vehículo, no estuvo parada.</li>
-        <li>El KR1 por vehículo mide solo el cargue (inicio a fin); el tiempo parado esperando vehículos aparece en «Kg por hora trabajada, día completo» (kilos del día ÷ horas reales).</li>
       </ul></dd></div>
       <div><dt>Fuentes</dt><dd><ul>
         <li>KR1 y KR2: hoja SYOP de despachos (columnas de kilos cargados, cargue, personas y entrega a tiempo), las mismas de los tableros de Resultados y de Entregas.</li>
@@ -529,21 +528,15 @@ var SPRINT_DEFS=[
  {id:'S4',kr:'KR1',titulo:'Menos espera de vehículos en muelle',ind:'espera',unit:'min de espera',higher:false,meta:45,
   causa:'Tiempo entre la llegada del vehículo y el inicio del cargue (fruta o muelle no listos). Meta propuesta: ajústala con la línea base de las primeras semanas.',
   acc:'Tener la fruta lista antes de la cita · asignar muelle por anticipado.'},
- {id:'S5',kr:'KR1',titulo:'Kg por hora trabajada, día completo',ind:'kghpag',unit:'kg por hora-hombre',higher:true,meta:null,
-  causa:'Kilos del día entre las horas reales trabajadas. A diferencia del KR1 por vehículo, incluye el tiempo parado esperando vehículos. Fija la meta con 4 semanas de línea base.',
-  acc:'Reducir tiempos muertos entre vehículos · acomodar la hora de ingreso de cada cuadrilla a la hora de las citas.'},
- {id:'S6',kr:'KR2',titulo:'Cargue completo',ind:'completo',unit:'% completos',higher:true,meta:95,
+ {id:'S5',kr:'KR2',titulo:'Cargue completo',ind:'completo',unit:'% completos',higher:true,meta:95,
   causa:'Un pedido solo es OTIF si se carga completo (kg cargados ≥ 99 % de la OC).',
   acc:'Fruta suficiente antes de abrir el cargue · revisar faltantes al cierre de cada vehículo.'},
- {id:'S7',kr:'KR2',titulo:'Entrega a tiempo y causales',ind:'atiempo',unit:'% a tiempo',higher:true,meta:95,
+ {id:'S6',kr:'KR2',titulo:'Entrega a tiempo y causales',ind:'atiempo',unit:'% a tiempo',higher:true,meta:95,
   causa:'Atacar la causal que más se repite entre los incumplimientos (se muestra la principal del período).',
   acc:'Plan de acción para la causal principal · seguimiento semanal de causales.'},
- {id:'S8',kr:'KR3',titulo:'Plantilla completa todos los días',ind:'diasInc',unit:'días con menos personas',higher:false,meta:0,
+ {id:'S7',kr:'KR3',titulo:'Plantilla completa todos los días',ind:'diasInc',unit:'días con menos personas',higher:false,meta:0,
   causa:'Días ordinarios con menos personas que la plantilla estándar. Con menos gente se pagan más extras o se carga menos.',
-  acc:'Cubrir ausencias · evitar extras por falta de personal.'},
- {id:'S9',kr:'KR3',titulo:'Más kilos por hora pagada',ind:'kghpag',unit:'kg por hora-hombre',higher:true,meta:null,
-  causa:'El costo por kg baja cuando suben los kilos por hora pagada. Mismo indicador de S5, visto desde el costo.',
-  acc:'Mismas acciones de S5 · revisar horas extras evitables.'}
+  acc:'Cubrir ausencias · evitar extras por falta de personal.'}
 ];
 var KR_NOMBRES={KR1:'KR1 · Kg por hora por hombre',KR2:'KR2 · OTIF',KR3:'KR3 · Costo de mano de obra por kg'};
 var SPR={};
