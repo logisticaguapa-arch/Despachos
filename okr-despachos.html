@@ -62,10 +62,6 @@ select,input[type=number],input[type=password]{font:inherit;font-size:14px;color
 .objective h2{font-size:clamp(22px,2.6vw,28px);line-height:1.15;margin-top:4px;text-wrap:balance}
 .takeaway{margin-top:8px;color:var(--ink);max-width:72ch}
 .ometa{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13px;color:var(--muted)}
-.owner{display:inline-flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:12px;padding:8px 14px;background:var(--soft);border-left:4px solid var(--orange);border-radius:6px}
-.owner-lbl{font-family:var(--f-display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);font-weight:700}
-.owner-name{font-family:var(--f-display);font-size:24px;font-weight:700;color:var(--ink);line-height:1.1}
-.owner-rol{font-size:15px;font-weight:600;color:var(--muted)}
 .ring{width:118px;height:118px;position:relative;flex:none}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -116,6 +112,31 @@ details[open].card summary::after{content:"–"}
 .note{font-size:12.5px;color:var(--muted)}
 .msg{padding:10px 12px;border-radius:8px;font-size:13.5px}
 .msg.bad{background:var(--bad-bg);color:var(--bad)} .msg.warn{background:var(--warn-bg);color:var(--warn)}
+/* Sprints */
+input[type=text],input[type=date],textarea{font:inherit;font-size:13.5px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;min-width:0;width:100%}
+textarea{resize:vertical;min-height:54px}
+.spgroup{display:flex;flex-direction:column;gap:10px}
+.sphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:6px}
+.sphead h3{font-family:var(--f-display);font-size:19px;margin:0;font-weight:700;letter-spacing:.02em}
+.sphead label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.sphead label input{width:170px}
+.spcard{display:flex;flex-direction:column;gap:9px;border-top:4px solid var(--orange)}
+.spcard .spid{font-family:var(--f-display);font-weight:700;font-size:12.5px;letter-spacing:.12em;color:var(--muted)}
+.spcard h4{font-family:var(--f-display);font-size:18px;font-weight:600;margin:1px 0 0;line-height:1.2}
+.spcard .causa{font-size:13px;color:var(--muted)}
+.spcard .spval{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.spcard .spval b{font-family:var(--f-display);font-size:34px;line-height:1;font-weight:700}
+.spcard .spx{font-size:12.5px;color:var(--muted)}
+.spgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.spgrid label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.spgrid .full{grid-column:1/-1}
+.pjbox{background:var(--soft);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.pjrow{display:grid;grid-template-columns:1.3fr .8fr .8fr auto;gap:6px;align-items:end}
+.pjrow label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.pjlist{font-size:12.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.pjlist span{background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.pjlist a{color:var(--bad);cursor:pointer;margin-left:4px;text-decoration:none;font-weight:700}
+@media (max-width:560px){.pjrow{grid-template-columns:1fr 1fr}.spgrid{grid-template-columns:1fr}}
 #lockScreen{position:fixed;inset:0;background:var(--head-bg);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
 .lock-card{background:var(--panel);color:var(--ink);border-radius:14px;padding:28px 30px;max-width:380px;width:100%;text-align:center}
 .lock-card h2{font-family:var(--f-display);font-size:26px;margin:0 0 6px}
@@ -179,11 +200,10 @@ details[open].card summary::after{content:"–"}
   <div class="card objective">
     <div>
       <div class="o-label">Objetivo · Despachos 2026</div>
-      <h2>Despachar a tiempo, completo y a bajo costo: más kilos por hora de trabajo y un costo por kg por debajo del tope</h2>
+      <h2>Despachar a tiempo, completo y a bajo costo: más kilos por hora de trabajo y costos por kg (mano de obra y flete) por debajo del tope</h2>
       <p class="note" style="margin:2px 0 8px" id="objDesc">—</p>
       <p class="takeaway" id="takeaway">Cargando…</p>
       <div class="ometa"><span id="oPeriodo">Período —</span></div>
-      <div class="owner"><span class="owner-lbl">Responsable</span><span class="owner-name">Yeison Ortiz</span><span class="owner-rol">Líder Logístico</span></div>
     </div>
     <div class="ring" aria-label="Cumplimiento del objetivo">
       <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="50" fill="none" stroke="var(--orange)" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 400"/></svg>
@@ -191,20 +211,26 @@ details[open].card summary::after{content:"–"}
     </div>
   </div>
 
-  <div class="krs" id="krs"></div>
+  <div class="krs" id="krs"><div class="card empty" style="grid-column:1/-1">Cargando datos del SYOP…</div></div>
+
+  <div class="sechead"><h2>Sprints para cumplir los resultados clave</h2>
+    <label class="note" style="display:flex;align-items:center;gap:6px">Plantilla estándar (personas)<input type="number" id="spPlant" min="1" step="1" style="width:80px" onchange="spPlantSet(this.value)"></label></div>
+  <p class="note" style="margin:-8px 0 0">Un resultado clave es el resultado; un sprint es un ciclo corto (1 a 2 semanas) para mover una causa. Cada sprint tiene un indicador líder que se mide a diario y se mueve antes que el KR. Los indicadores se calculan solos con el SYOP y el control de horas, salvo los pallet jacks, que se registran aquí. Responsable, estado, fechas, meta y acciones se editan en cada tarjeta y se guardan en este navegador.</p>
+  <div id="sprints"></div>
 
   <div class="sechead"><h2>Tendencia</h2><p id="tendSub">—</p></div>
   <div class="grid3">
     <div class="card"><h3>KR1 · Kg por hora por hombre</h3><div class="chartbox"><canvas id="chKR1"></canvas></div></div>
     <div class="card"><h3>KR2 · OTIF</h3><div class="chartbox"><canvas id="chKR2"></canvas></div></div>
     <div class="card"><h3>KR3 · Costo por kg (días ordinarios)</h3><div class="chartbox"><canvas id="chKR3"></canvas></div></div>
+    <div class="card"><h3>KR4 · Costo de flete por kg entregado</h3><div class="chartbox"><canvas id="chKR4"></canvas></div></div>
   </div>
 
   <div class="card">
     <h3>Detalle del período, día por día</h3>
     <div class="sub" id="detSub">—</div>
     <div class="tbl"><table id="tbDet"><thead><tr>
-      <th>Día</th><th class="n">Vehículos</th><th class="n">Kg cargados</th><th class="n">KR1 · Kg/h/hombre</th><th class="n">KR2 · OTIF</th><th class="n">Pedidos</th><th class="n">KR3 · Costo/kg</th><th>Costo/kg se cuenta?</th>
+      <th>Día</th><th class="n">Vehículos</th><th class="n">Kg cargados</th><th class="n">KR1 · Kg/h/hombre</th><th class="n">KR2 · OTIF</th><th class="n">Pedidos</th><th class="n">KR3 · Costo/kg</th><th>Costo/kg se cuenta?</th><th class="n">KR4 · Flete/kg</th>
     </tr></thead><tbody></tbody></table></div>
   </div>
 
@@ -214,6 +240,8 @@ details[open].card summary::after{content:"–"}
       <label>KR1 · Kg por hora por hombre (mínimo)<input type="number" id="mKr1" min="1" step="1"></label>
       <label>KR2 · OTIF % (mínimo)<input type="number" id="mKr2" min="1" max="100" step="0.5"></label>
       <label>KR3 · Costo por kg $ (máximo)<input type="number" id="mKr3" min="1" step="0.5"></label>
+      <label>KR4 · Flete por kg $ (máximo)<input type="number" id="mKr4" min="1" step="1"></label>
+      <label>KR4 · Kilos para dividir el flete<select id="mFleteBase"><option value="todos">Todos los kg despachados</option><option value="guapa">Solo fletes que paga Guapa</option><option value="conflete">Solo despachos con flete</option></select></label>
     </div>
     <div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn primary" type="button" onclick="guardarMetas()">Guardar metas</button><span class="note" id="metasMsg">Se guardan en este navegador.</span></div>
   </details>
@@ -224,6 +252,7 @@ details[open].card summary::after{content:"–"}
       <div><dt>Resultados clave</dt><dd><ul>
         <li><b>KR1</b> Kg por hora por hombre: kg cargados ÷ (horas de cargue neto) ÷ personas de la cuadrilla, promedio por vehículo cargado. Meta: <b>mínimo 700</b>.</li>
         <li><b>KR2</b> OTIF: pedidos entregados <b>a tiempo y completos</b> ÷ pedidos evaluados. «Completo» = kg cargados ≥ 99 % de los kg de la OC. Meta: <b>mínimo 95 %</b>.</li>
+        <li><b>KR4</b> Costo de flete por kg entregado: valor del flete ÷ kilos despachados, por semana o mes. Por defecto se dividen entre <b>todos los kilos despachados</b>; en «Metas del OKR» se puede cambiar a solo los fletes que paga Guapa o solo los despachos con flete (la tarjeta muestra siempre las otras dos cifras). Meta: <b>máximo $ 300 por kg</b>.</li>
         <li><b>KR3</b> Costo de mano de obra por kg: costo del día ÷ kg despachados, en <b>días ordinarios</b> (sin domingos ni festivos). En un período se divide el costo total entre los kg totales de esos días. Meta: <b>máximo $ 25 por kg</b>.</li>
       </ul></dd></div>
       <div><dt>Reglas</dt><dd><ul>
@@ -231,12 +260,16 @@ details[open].card summary::after{content:"–"}
         <li>Cumplimiento del objetivo: promedio del cumplimiento de los resultados clave con datos.</li>
         <li>El costo por kg no se calcula en domingos, festivos ni en días con horas incompletas o sin registro.</li>
         <li>Seguimiento semanal; revisión mensual.</li>
+        <li><b>Sprints:</b> ciclos de 1 a 2 semanas sobre una causa de cada KR. Se evalúa si el indicador líder mejoró y si el KR se movió; si el indicador líder mejora y el KR no, la causa elegida no era la principal.</li>
+        <li>Un vehículo llega «a tiempo» si llega hasta 15 min después de su cita. Las horas de retraso son un tope de la cuadrilla parada: si atendía otro vehículo, no estuvo parada.</li>
+        <li>El KR1 por vehículo mide solo el cargue (inicio a fin); el tiempo parado esperando vehículos aparece en «Kg por hora trabajada, día completo» (kilos del día ÷ horas reales).</li>
       </ul></dd></div>
       <div><dt>Fuentes</dt><dd><ul>
         <li>KR1 y KR2: hoja SYOP de despachos (columnas de kilos cargados, cargue, personas y entrega a tiempo), las mismas de los tableros de Resultados y de Entregas.</li>
+        <li>KR4: hoja «Data hasta 2024» del libro «Analitica Seguimiento despachos» (cantidad despachada y valor flete), que un script de Office sube a GitHub como totales por día. No cuenta las filas anuladas.</li>
         <li>KR3: horas reales del control de horas (solo código de labor de despacho), valoradas en <b>Costos</b>, entre los kg despachados del SYOP.</li>
       </ul></dd></div>
-      <div><dt>Responsables</dt><dd><ul><li><b style="font-size:17px">Yeison Ortiz</b> · <b>Líder Logístico</b></li></ul></dd></div>
+      <div><dt>Responsables</dt><dd><ul><li>Por definir.</li></ul></dd></div>
     </dl>
   </details>
 
@@ -245,7 +278,15 @@ details[open].card summary::after{content:"–"}
 </div>
 
 <script>
-Chart.register(ChartDataLabels);
+/* ===== Avisos de error en pantalla: si algo falla, se ve qué fue (en vez de quedarse en blanco) ===== */
+function mostrarError(txt){
+  var b=document.getElementById('errBanner');
+  if(!b){b=document.createElement('div');b.id='errBanner';b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:300;background:#B3261E;color:#fff;padding:10px 16px;font:13px/1.4 Arial,sans-serif;white-space:pre-wrap;max-height:35vh;overflow:auto';document.body.appendChild(b);}
+  b.textContent='⚠ '+txt+'  (toma una captura de este aviso y envíala)';
+}
+window.addEventListener('error',function(e){mostrarError('Error en la página: '+(e.message||'desconocido')+(e.lineno?' · línea '+e.lineno:''));});
+window.addEventListener('unhandledrejection',function(e){mostrarError('Error: '+(e.reason&&e.reason.message?e.reason.message:e.reason));});
+try{if(typeof Chart!=='undefined'&&typeof ChartDataLabels!=='undefined')Chart.register(ChartDataLabels);}catch(e){}
 /* ===== CONTRASEÑA ===== */
 var CLAVE_ACCESO='GuapaSYOP2026';
 function checkPass(){
@@ -260,12 +301,18 @@ function unlock(){
 
 /* ===== DATOS: mismo CSV y columnas que los demás tableros ===== */
 var CSV_URL='https://docs.google.com/spreadsheets/d/e/2PACX-1vRvNCexnvVrxlmbEX7KfW_WU8ffv6rflw-VjIzUgN3PHINWvDwIwdm9TYhaUkCMgp0lNG6OHDLgxDAC/pub?output=csv';
-var C={FECHA:0,OC:1,REMISION:2,DESTINO:3,KG_OC:4,CANT:5,PCT:6,CLIENTE:7,PLACAS:8,H_OC:9,H_CITA:10,H_LLE:11,H_SALIDA:12,H_INI:13,H_FIN:14,STATUS:15,OBS:16,HS:17,MIN:18,KGMIN:19,EMP:20,MUE:21,CUA:22,PER:23,ENTREGA_TIEMPO:33};
+var C={FECHA:0,OC:1,REMISION:2,DESTINO:3,KG_OC:4,CANT:5,PCT:6,CLIENTE:7,PLACAS:8,H_OC:9,H_CITA:10,H_LLE:11,H_SALIDA:12,H_INI:13,H_FIN:14,STATUS:15,OBS:16,HS:17,MIN:18,KGMIN:19,EMP:20,MUE:21,CUA:22,PER:23,ENTREGA_TIEMPO:33,CAUSAL:34};
+var TOL_CITA=15;                      // un vehículo llega "a tiempo" si llega hasta 15 min después de su cita
 var OKR_INICIO='2026-01-01';          // el OKR cuenta desde esta fecha
 var OTIF_COMPLETO_MIN=99;             // "completo": kg cargados >= 99 % de los kg de la OC
 var MIN_MINUTOS_VALIDOS=1;
-var METAS={kr1:700,kr2:95,kr3:25};
-try{var gm=JSON.parse(localStorage.getItem('okrDespachosMetasV1')||'null');if(gm){METAS.kr1=+gm.kr1||METAS.kr1;METAS.kr2=+gm.kr2||METAS.kr2;METAS.kr3=+gm.kr3||METAS.kr3;}}catch(e){}
+var METAS={kr1:700,kr2:95,kr3:25,kr4:300};
+try{var gm=JSON.parse(localStorage.getItem('okrDespachosMetasV1')||'null');if(gm){METAS.kr1=+gm.kr1||METAS.kr1;METAS.kr2=+gm.kr2||METAS.kr2;METAS.kr3=+gm.kr3||METAS.kr3;METAS.kr4=+gm.kr4||METAS.kr4;}}catch(e){}
+/* KR4: ¿entre cuántos kilos se divide el flete?  todos = todos los kilos despachados · guapa = solo fletes que paga Guapa · conflete = solo despachos con flete */
+var FLETE_BASE='todos';
+try{var fb=localStorage.getItem('okrDespachosFleteBaseV1');if(fb==='todos'||fb==='guapa'||fb==='conflete')FLETE_BASE=fb;}catch(e){}
+var FLETE_BASE_TXT={todos:'todos los kg despachados',guapa:'solo fletes que paga Guapa',conflete:'solo despachos con flete'};
+var FLETES={},FLETES_OK=false,FLETES_GEN=null,FLETES_ERR='';
 
 var allData=[], DIAS={}, HORAS=null, modo='w', selK=null, charts={}, reintentos=0, ultimaCarga=null;
 
@@ -318,13 +365,26 @@ function armarDias(){
   allData.forEach(function(r){
     var d=parseFecha(r[C.FECHA]);if(!d)return;
     var iso=isoOf(d);if(iso<OKR_INICIO)return;
-    var x=DIAS[iso]||(DIAS[iso]={iso:iso,wk:isoWeekKey(d),mk:iso.slice(0,7),veh:0,kg:0,khs:[],oN:0,oOk:0});
+    var x=DIAS[iso]||(DIAS[iso]=nuevoDia(iso,d));
     x.veh++;
     if(isCargado(r[C.STATUS])){x.kg+=toNum(r[C.CANT]);var k=klHoraHombre(r);if(k!==null)x.khs.push(k);}
     var t=esATiempo(r),c=esCompleto(r);
     if(t!==null&&c!==null){x.oN++;if(t&&c)x.oOk++;}
+    // datos de los sprints: citas, espera, cargue completo, entrega a tiempo y causales
+    var ct=timeToMin(r[C.H_CITA]),ll=timeToMin(r[C.H_LLE]),ini=timeToMin(r[C.H_INI]);
+    if(ct>0&&ll!==null){var df=ll-ct;if(df>=-720){x.cN++;if(df<=TOL_CITA)x.cOk++;else if(df<=240)x.cMin+=df;}}
+    if(ll!==null&&ini!==null){var es=ini-ll;if(es>=0&&es<=480)x.esp.push(es);}
+    if(c!==null){x.kN++;if(c)x.kOk++;}
+    if(t!==null){x.tN++;if(t)x.tOk++;else{var cz=(r[C.CAUSAL]||'').trim()||'Sin causal registrada';x.caus[cz]=(x.caus[cz]||0)+1;}}
+  });
+  // días con fletes que no aparecen en el SYOP: se agregan para no perder su flete
+  Object.keys(FLETES).forEach(function(iso){
+    if(iso<OKR_INICIO||DIAS[iso])return;
+    var d=new Date(iso+'T00:00:00');
+    DIAS[iso]=nuevoDia(iso,d);
   });
 }
+function nuevoDia(iso,d){return {iso:iso,wk:isoWeekKey(d),mk:iso.slice(0,7),veh:0,kg:0,khs:[],oN:0,oOk:0,cN:0,cOk:0,cMin:0,esp:[],kN:0,kOk:0,tN:0,tOk:0,caus:{}};}
 
 /* KR3: ¿el día cuenta para el costo por kg? Solo días ordinarios con horas completas */
 function costoDia(iso){
@@ -338,13 +398,39 @@ function costoDia(iso){
   if(!(h.c>0)||!(d.kg>0))return {ok:false,motivo:'Sin kg o sin costo'};
   return {ok:true,c:h.c,kg:d.kg,v:h.c/d.kg};
 }
+/* KR4: flete por kg de un conjunto de días, con la base de kilos elegida (y las otras dos, para compararlas) */
+function fleteAgg(isos){
+  var t={fl:0,kg:0,flG:0,kgG:0,kgF:0,dias:0};
+  isos.forEach(function(iso){var f=FLETES[iso];if(!f)return;t.fl+=f.fl;t.kg+=f.kg;t.flG+=f.flG;t.kgG+=f.kgG;t.kgF+=f.kgF;t.dias++;});
+  var todos=t.kg>0?t.fl/t.kg:null,guapa=t.kgG>0?t.flG/t.kgG:null,conflete=t.kgF>0?t.fl/t.kgF:null;
+  return {kr4:FLETE_BASE==='guapa'?guapa:(FLETE_BASE==='conflete'?conflete:todos),k4todos:todos,k4guapa:guapa,k4conflete:conflete,fDias:t.dias,fKg:t.kg,fFl:t.fl};
+}
 function agg(isos){
   var khs=[],oN=0,oOk=0,veh=0,kg=0,cS=0,kS=0,dEl=0;
   isos.forEach(function(iso){
     var d=DIAS[iso];veh+=d.veh;kg+=d.kg;d.khs.forEach(function(v){khs.push(v);});oN+=d.oN;oOk+=d.oOk;
     var e=costoDia(iso);if(e.ok){cS+=e.c;kS+=e.kg;dEl++;}
   });
-  return {kr1:khs.length?avg(khs):null,kr2:oN?oOk/oN*100:null,kr3:kS>0?cS/kS:null,veh:veh,kg:kg,oN:oN,dEl:dEl,nTrucks:khs.length};
+  var f=fleteAgg(isos);
+  return {kr1:khs.length?avg(khs):null,kr2:oN?oOk/oN*100:null,kr3:kS>0?cS/kS:null,kr4:f.kr4,k4todos:f.k4todos,k4guapa:f.k4guapa,k4conflete:f.k4conflete,fDias:f.fDias,fKg:f.fKg,veh:veh,kg:kg,oN:oN,dEl:dEl,nTrucks:khs.length};
+}
+/* El período por defecto es el más reciente que ya tiene datos de los tres resultados clave. La semana en curso todavía no puede
+   tenerlos: el OTIF necesita la entrega confirmada en destino (días después) y el costo necesita las horas del día cerrado. */
+function mejorPeriodo(P){
+  var d=P.map(function(p){return agg(p.isos);});
+  for(var i=P.length-1;i>=0;i--)if(d[i].kr1!==null&&d[i].kr2!==null&&d[i].kr3!==null&&(!FLETES_OK||d[i].kr4!==null))return P[i].k;
+  for(var j=P.length-1;j>=0;j--)if(d[j].kr1!==null&&d[j].kr2!==null)return P[j].k;
+  return P[P.length-1].k;
+}
+/* Explica por qué un resultado clave no tiene dato en el período */
+function razonSinDato(key,cur,isos){
+  if(key==='kr1')return 'Aún no hay vehículos cargados con tiempo de cargue y personas registrados.';
+  if(key==='kr4')return FLETES_OK?'Este período no tiene fletes registrados en el libro de seguimiento de despachos.':'Aún no hay fletes publicados: ejecuta el script de fletes en el libro de seguimiento.';
+  if(key==='kr2')return cur.veh>0?'Aún no hay entregas confirmadas: el dato «Entrega a tiempo» se llena cuando el vehículo llega al destino.':'Sin pedidos en este período.';
+  var cuenta={};isos.forEach(function(iso){var e=costoDia(iso);if(!e.ok)cuenta[e.motivo]=(cuenta[e.motivo]||0)+1;});
+  var top=Object.keys(cuenta).sort(function(a,b){return cuenta[b]-cuenta[a];})[0];
+  var tx={'Sin horas':'Las horas de estos días aún no están publicadas (se publican al cerrar la operación).','Horas sin cargar':'Aún no hay horas cargadas en este navegador.','Horas incompletas':'Los días de este período tienen horas incompletas.','Falta actualizar Costos':'Falta subir la versión nueva de Costos.','Domingo':'En este período solo hay domingos o festivos, que no cuentan.','Festivo':'En este período solo hay domingos o festivos, que no cuentan.','Sin kg o sin costo':'Los días no tienen kg o costo registrado.'};
+  return tx[top]||'Aún no hay días ordinarios con horas completas.';
 }
 function periodos(){
   var m={};Object.keys(DIAS).forEach(function(iso){var k=modo==='w'?DIAS[iso].wk:DIAS[iso].mk;(m[k]=m[k]||[]).push(iso);});
@@ -361,16 +447,18 @@ function krDefs(cur){
   return [
     {id:'KR1',key:'kr1',title:'Kg por hora por hombre',unit:'kg/h por hombre',higher:true,meta:METAS.kr1,fmt:fInt,eps:5,metaTxt:'mínimo '+fInt(METAS.kr1)+' kg/h por hombre',extra:cur.nTrucks+' vehículos con dato',short:'Kg/h por hombre'},
     {id:'KR2',key:'kr2',title:'OTIF: a tiempo y completo',unit:'%',higher:true,meta:METAS.kr2,fmt:f1,eps:0.5,metaTxt:'mínimo '+f1(METAS.kr2).replace(/,0$/,'')+'%',extra:cur.oN+' pedidos evaluados',short:'OTIF'},
-    {id:'KR3',key:'kr3',title:'Costo de mano de obra por kg',unit:'$ por kg',higher:false,meta:METAS.kr3,fmt:f1,eps:0.2,metaTxt:'máximo $ '+f1(METAS.kr3).replace(/,0$/,'')+' por kg',sfx:'· días ordinarios (sin domingos ni festivos)',extra:cur.dEl+' días ordinarios con costo',short:'Costo por kg'}
+    {id:'KR3',key:'kr3',title:'Costo de mano de obra por kg',unit:'$ por kg',higher:false,meta:METAS.kr3,fmt:f1,eps:0.2,metaTxt:'máximo $ '+f1(METAS.kr3).replace(/,0$/,'')+' por kg',sfx:'· días ordinarios (sin domingos ni festivos)',extra:cur.dEl+' días ordinarios con costo',short:'Costo por kg'},
+    {id:'KR4',key:'kr4',title:'Costo de flete por kg entregado',unit:'$ por kg',higher:false,meta:METAS.kr4,fmt:fInt,eps:5,metaTxt:'máximo $ '+fInt(METAS.kr4)+' por kg',sfx:'· '+FLETE_BASE_TXT[FLETE_BASE],extra:'Solo Guapa: $ '+fInt(cur.k4guapa)+' · Solo con flete: $ '+fInt(cur.k4conflete),short:'Flete por kg'}
   ];
 }
 
-function krCard(k,cur,prev,a4,curLbl,prevLbl){
+function krCard(k,cur,prev,a4,curLbl,prevLbl,razon){
   var v=cur[k.key],pv=prev?prev[k.key]:null;
   var st=status(v,k.meta,k.higher),c=cumpl(v,k.meta,k.higher);
   var dTxt='Sin período anterior',dCls='flat';
   if(v!==null&&pv!==null){var d=v-pv;var good=k.higher?d>0:d<0;dCls=Math.abs(d)<k.eps?'flat':(good?'good':'badd');dTxt=(d>0?'+':(d<0?'−':'±'))+k.fmt(Math.abs(d))+' '+k.unit+' vs '+prevLbl;}
   var gap='';
+  if(v===null&&razon)gap='<span class="gap" style="color:var(--muted);font-weight:500">'+esc(razon)+'</span>';
   if(v!==null){var g=k.higher?k.meta-v:v-k.meta;
     gap=st==='ok'?'<span class="gap" style="color:var(--ok)">Dentro de la meta'+(g<0?' por '+k.fmt(-g)+' '+k.unit:'')+'</span>':'<span class="gap" style="color:var(--bad)">'+(k.higher?'Faltan ':'Sobran ')+k.fmt(g)+' '+k.unit+' para cumplir</span>';}
   var col=st==='ok'?'var(--ok)':(st==='bad'?'var(--bad)':'var(--muted)');
@@ -389,20 +477,20 @@ function render(){
   var P=periodos();
   var box=document.getElementById('krs');
   if(!P.length){box.innerHTML='<div class="card empty" style="grid-column:1/-1">Todavía no hay despachos desde '+OKR_INICIO+'.</div>';return;}
-  if(!selK||!P.some(function(p){return p.k===selK;}))selK=P[P.length-1].k;
+  if(!selK||!P.some(function(p){return p.k===selK;}))selK=mejorPeriodo(P);
   var sel=document.getElementById('selPeriodo'),hoy=new Date(),kHoy=modo==='w'?isoWeekKey(hoy):isoOf(hoy).slice(0,7);
-  sel.innerHTML=P.slice().reverse().map(function(p){return '<option value="'+p.k+'">'+esc(perLabel(p.k))+(p.k===kHoy?' (en curso)':'')+'</option>';}).join('');
+  sel.innerHTML=P.slice().reverse().map(function(p){var a=agg(p.isos),parcial=(a.kr1===null||a.kr2===null||a.kr3===null);return '<option value="'+p.k+'">'+esc(perLabel(p.k))+(p.k===kHoy?' (en curso)':'')+(parcial?' · datos parciales':'')+'</option>';}).join('');
   sel.value=selK;
   document.getElementById('lblPeriodo').firstChild.textContent=modo==='w'?'Semana evaluada':'Mes evaluado';
 
   var i=P.findIndex(function(p){return p.k===selK;});
   var cur=agg(P[i].isos),prev=i>0?agg(P[i-1].isos):null;
   var ult=P.slice(Math.max(0,i-3),i+1).map(function(p){return agg(p.isos);});
-  var a4={n:ult.length,kr1:avg(ult.map(function(x){return x.kr1;})),kr2:avg(ult.map(function(x){return x.kr2;})),kr3:avg(ult.map(function(x){return x.kr3;}))};
+  var a4={n:ult.length,kr1:avg(ult.map(function(x){return x.kr1;})),kr2:avg(ult.map(function(x){return x.kr2;})),kr3:avg(ult.map(function(x){return x.kr3;})),kr4:avg(ult.map(function(x){return x.kr4;}))};
   var curLbl=perLabel(selK),prevLbl=i>0?perLabel(P[i-1].k).replace(/ \(.*\)/,''):'';
   var defs=krDefs(cur);
 
-  box.innerHTML='';defs.forEach(function(k){box.appendChild(krCard(k,cur,prev,a4,curLbl.replace(/ \(.*\)/,''),prevLbl));});
+  box.innerHTML='';defs.forEach(function(k){box.appendChild(krCard(k,cur,prev,a4,curLbl.replace(/ \(.*\)/,''),prevLbl,cur[k.key]===null?razonSinDato(k.key,cur,P[i].isos):''));});
 
   // objetivo: anillo = promedio del cumplimiento de los KR con datos
   var cs=defs.map(function(k){return cumpl(cur[k.key],k.meta,k.higher);}).filter(function(x){return x!==null;});
@@ -416,16 +504,167 @@ function render(){
   var sinKR3=cur.kr3===null?' El costo por kg no tiene días ordinarios con horas completas en este período.':'';
   document.getElementById('takeaway').textContent=t+sinKR3;
   document.getElementById('oPeriodo').textContent='Período 2026 · '+curLbl;
-  document.getElementById('objDesc').textContent='Alcanzar al menos '+fInt(METAS.kr1)+' kg por hora por hombre, un OTIF de '+f1(METAS.kr2).replace(/,0$/,'')+'% y un costo de mano de obra menor a $ '+f1(METAS.kr3).replace(/,0$/,'')+' por kg en días ordinarios (sin domingos ni festivos).';
+  document.getElementById('objDesc').textContent='Alcanzar al menos '+fInt(METAS.kr1)+' kg por hora por hombre, un OTIF de '+f1(METAS.kr2).replace(/,0$/,'')+'% y un costo de mano de obra menor a $ '+f1(METAS.kr3).replace(/,0$/,'')+' por kg en días ordinarios (sin domingos ni festivos) y un flete menor a $ '+fInt(METAS.kr4)+' por kg entregado.';
 
-  renderTendencia(P,i,defs);
-  renderDetalle(P[i],defs);
-  renderAvisos();
-  document.getElementById('mKr1').value=METAS.kr1;document.getElementById('mKr2').value=METAS.kr2;document.getElementById('mKr3').value=METAS.kr3;
+  try{renderTendencia(P,i,defs);}catch(e){mostrarError('Gráficas de tendencia: '+e.message);}
+  try{renderDetalle(P[i],defs);}catch(e){mostrarError('Detalle por día: '+e.message);}
+  try{renderSprints(P,i);}catch(e){mostrarError('Sprints: '+e.message);}
+  try{renderAvisos();}catch(e){mostrarError('Avisos: '+e.message);}
+  document.getElementById('mKr1').value=METAS.kr1;document.getElementById('mKr2').value=METAS.kr2;document.getElementById('mKr3').value=METAS.kr3;document.getElementById('mKr4').value=METAS.kr4;document.getElementById('mFleteBase').value=FLETE_BASE;
+}
+
+/* ===== SPRINTS: causas que mueven cada resultado clave, con un indicador líder medible ===== */
+var PLANT=18;
+try{var pl=+localStorage.getItem('okrPlantillaV1');if(pl>0)PLANT=pl;}catch(e){}
+var SPRINT_DEFS=[
+ {id:'S1',kr:'KR1',titulo:'Pallet jacks 100 % operativos',ind:'pj',unit:'% operativos',higher:true,meta:100,
+  causa:'Con pallet jacks fuera de servicio la cuadrilla carga más lento. Se registra a diario cuántos están operativos al iniciar el turno.',
+  acc:'Revisar los equipos al iniciar el turno · mantenimiento preventivo · repuestos críticos a mano.'},
+ {id:'S2',kr:'KR1',titulo:'Cuadrillas completas',ind:'plant',unit:'personas por día',higher:true,meta:null,
+  causa:'Plantilla estándar: 3 cuadrillas de 6. Con menos personas el equipo trabaja corto. Meta = plantilla estándar.',
+  acc:'Cubrir vacantes y ausencias · plan de reemplazos · confirmar asistencia del día anterior.'},
+ {id:'S3',kr:'KR1',titulo:'Cumplimiento de citas de los vehículos',ind:'citas',unit:'% a tiempo',higher:true,meta:92,
+  causa:'Si el vehículo no llega a la cita, la cuadrilla queda parada y ese tiempo no es efectivo de cargue. También afecta el OTIF. Meta propuesta: menos de 8 % de vehículos tardíos (hoy cerca de 16 %).',
+  acc:'Confirmar la cita con el conductor el día anterior · registrar la causa del retraso · agendar según capacidad de cuadrilla.'},
+ {id:'S4',kr:'KR1',titulo:'Menos espera de vehículos en muelle',ind:'espera',unit:'min de espera',higher:false,meta:45,
+  causa:'Tiempo entre la llegada del vehículo y el inicio del cargue (fruta o muelle no listos). Meta propuesta: ajústala con la línea base de las primeras semanas.',
+  acc:'Tener la fruta lista antes de la cita · asignar muelle por anticipado.'},
+ {id:'S5',kr:'KR1',titulo:'Kg por hora trabajada, día completo',ind:'kghpag',unit:'kg por hora-hombre',higher:true,meta:null,
+  causa:'Kilos del día entre las horas reales trabajadas. A diferencia del KR1 por vehículo, incluye el tiempo parado esperando vehículos. Fija la meta con 4 semanas de línea base.',
+  acc:'Reducir tiempos muertos entre vehículos · acomodar la hora de ingreso de cada cuadrilla a la hora de las citas.'},
+ {id:'S6',kr:'KR2',titulo:'Cargue completo',ind:'completo',unit:'% completos',higher:true,meta:95,
+  causa:'Un pedido solo es OTIF si se carga completo (kg cargados ≥ 99 % de la OC).',
+  acc:'Fruta suficiente antes de abrir el cargue · revisar faltantes al cierre de cada vehículo.'},
+ {id:'S7',kr:'KR2',titulo:'Entrega a tiempo y causales',ind:'atiempo',unit:'% a tiempo',higher:true,meta:95,
+  causa:'Atacar la causal que más se repite entre los incumplimientos (se muestra la principal del período).',
+  acc:'Plan de acción para la causal principal · seguimiento semanal de causales.'},
+ {id:'S8',kr:'KR3',titulo:'Plantilla completa todos los días',ind:'diasInc',unit:'días con menos personas',higher:false,meta:0,
+  causa:'Días ordinarios con menos personas que la plantilla estándar. Con menos gente se pagan más extras o se carga menos.',
+  acc:'Cubrir ausencias · evitar extras por falta de personal.'},
+ {id:'S9',kr:'KR3',titulo:'Más kilos por hora pagada',ind:'kghpag',unit:'kg por hora-hombre',higher:true,meta:null,
+  causa:'El costo por kg baja cuando suben los kilos por hora pagada. Mismo indicador de S5, visto desde el costo.',
+  acc:'Mismas acciones de S5 · revisar horas extras evitables.'}
+];
+var KR_NOMBRES={KR1:'KR1 · Kg por hora por hombre',KR2:'KR2 · OTIF',KR3:'KR3 · Costo de mano de obra por kg'};
+var SPR={};
+try{SPR=JSON.parse(localStorage.getItem('okrSprintsV1')||'{}')||{};}catch(e){SPR={};}
+var PJ={};
+try{PJ=JSON.parse(localStorage.getItem('okrSprintsPJV1')||'{}')||{};}catch(e){PJ={};}
+var SP_CTX=null;
+function spGuardar(){try{localStorage.setItem('okrSprintsV1',JSON.stringify(SPR));}catch(e){}}
+function spGet(id,f,def){var s=SPR[id];return s&&s[f]!==undefined&&s[f]!==null?s[f]:def;}
+function spSet(id,f,v){
+  var d=SPR[id]||(SPR[id]={});
+  if(f==='meta'){v=(v===''||v===null)?null:+v;if(v!==null&&isNaN(v))return;}
+  d[f]=v;spGuardar();if(SP_CTX)renderSprints(SP_CTX.P,SP_CTX.i);
+}
+function spKrResp(kr,v){var d=SPR._kr||(SPR._kr={});d[kr]=v;spGuardar();}
+function spPlantSet(v){var n=+v;if(!(n>0))return;PLANT=n;try{localStorage.setItem('okrPlantillaV1',String(n));}catch(e){}if(SP_CTX)renderSprints(SP_CTX.P,SP_CTX.i);}
+function pjGuardar(){
+  var f=document.getElementById('pjFecha').value,op=+document.getElementById('pjOp').value,tot=+document.getElementById('pjTot').value;
+  if(!f||!(tot>0)||isNaN(op)||op<0||op>tot){document.getElementById('pjMsg').textContent='Revisa: fecha, total mayor que cero y operativos entre 0 y el total.';return;}
+  PJ[f]={op:op,tot:tot};try{localStorage.setItem('okrSprintsPJV1',JSON.stringify(PJ));}catch(e){}
+  if(SP_CTX)renderSprints(SP_CTX.P,SP_CTX.i);
+}
+function pjQuitar(f){delete PJ[f];try{localStorage.setItem('okrSprintsPJV1',JSON.stringify(PJ));}catch(e){}if(SP_CTX)renderSprints(SP_CTX.P,SP_CTX.i);}
+
+/* Valor del indicador líder de un sprint en un conjunto de días */
+function spDiasOrd(isos){
+  if(!HORAS||!HORAS.dias)return [];
+  return isos.filter(function(iso){var h=HORAS.dias[iso];return h&&!h.f&&new Date(iso+'T00:00:00').getDay()!==0;});
+}
+function sprintInd(key,isos){
+  var o={v:null,x:''};
+  if(key==='citas'){
+    var n=0,ok=0,hm=0;isos.forEach(function(iso){var d=DIAS[iso];n+=d.cN;ok+=d.cOk;hm+=d.cMin;});
+    if(n){o.v=ok/n*100;o.x=n+' vehículos con cita · '+(n-ok)+' llegaron más de '+TOL_CITA+' min tarde · ≈ '+f1(hm/60)+' h de retraso acumulado (tope de cuadrilla parada)';}
+    else o.x='Sin vehículos con hora de cita y de llegada en este período.';
+  }else if(key==='espera'){
+    var a=[];isos.forEach(function(iso){DIAS[iso].esp.forEach(function(v){a.push(v);});});
+    if(a.length){o.v=avg(a);o.x=a.length+' vehículos con hora de llegada e inicio de cargue';}else o.x='Sin datos de llegada e inicio de cargue.';
+  }else if(key==='completo'){
+    var n2=0,ok2=0;isos.forEach(function(iso){var d=DIAS[iso];n2+=d.kN;ok2+=d.kOk;});
+    if(n2){o.v=ok2/n2*100;o.x=n2+' pedidos evaluados · '+(n2-ok2)+' incompletos';}else o.x='Sin pedidos evaluados.';
+  }else if(key==='atiempo'){
+    var n3=0,ok3=0,cs={};isos.forEach(function(iso){var d=DIAS[iso];n3+=d.tN;ok3+=d.tOk;Object.keys(d.caus).forEach(function(c){cs[c]=(cs[c]||0)+d.caus[c];});});
+    if(n3){o.v=ok3/n3*100;var top=Object.keys(cs).sort(function(a,b){return cs[b]-cs[a];}).slice(0,2);
+      o.x=n3+' entregas confirmadas · '+(n3-ok3)+' fuera de tiempo'+(top.length?' · causal principal: '+top.map(function(c){return c+' ('+cs[c]+')';}).join('; '):'');}
+    else o.x='Aún no hay entregas confirmadas en este período.';
+  }else if(key==='plant'||key==='diasInc'){
+    if(!HORAS){o.x='Horas sin cargar: abre Costos una vez o espera la sincronización.';return o;}
+    var ds=spDiasOrd(isos).filter(function(iso){return HORAS.dias[iso].p>0;});
+    if(ds.length){
+      if(key==='plant'){o.v=avg(ds.map(function(iso){return HORAS.dias[iso].p;}));o.x=f1(o.v)+' de '+PLANT+' personas en promedio · '+ds.length+' días ordinarios con horas';}
+      else{var inc=ds.filter(function(iso){return HORAS.dias[iso].p<PLANT;}).length;o.v=inc;o.x=inc+' de '+ds.length+' días ordinarios con menos de '+PLANT+' personas';}
+    }else o.x='Sin días ordinarios con horas en este período.';
+  }else if(key==='kghpag'){
+    if(!HORAS){o.x='Horas sin cargar: abre Costos una vez o espera la sincronización.';return o;}
+    var kg=0,mi=0,nd=0;
+    spDiasOrd(isos).forEach(function(iso){var h=HORAS.dias[iso],d=DIAS[iso];if(!h.i&&h.m>0&&d.kg>0){kg+=d.kg;mi+=h.m;nd++;}});
+    if(mi>0){o.v=kg/(mi/60);o.x=nd+' días ordinarios con horas completas · incluye el tiempo parado';}else o.x='Sin días ordinarios con horas completas en este período.';
+  }else if(key==='pj'){
+    var op=0,tot=0,nr=0;isos.forEach(function(iso){var r=PJ[iso];if(r){op+=r.op;tot+=r.tot;nr++;}});
+    if(tot>0){o.v=op/tot*100;o.x=nr+' días registrados';}else o.x='Aún no hay registros en este período: anota abajo cuántos están operativos cada día.';
+  }
+  return o;
+}
+function spFmt(key,v){
+  if(v===null||v===undefined)return '—';
+  if(key==='pj'||key==='citas'||key==='completo'||key==='atiempo')return f1(v)+'%';
+  if(key==='plant')return f1(v);
+  return fInt(v);
+}
+function renderSprints(P,i){
+  SP_CTX={P:P,i:i};
+  var box=document.getElementById('sprints');if(!box)return;
+  var cur=P[i].isos,prev=i>0?P[i-1].isos:null,lbl=perLabel(P[i].k).replace(/ \(.*\)/,'');
+  var hoy=isoOf(new Date());
+  var html='',cuenta={'Por hacer':0,'En curso':0,'Cerrado':0};
+  ['KR1','KR2','KR3'].forEach(function(kr){
+    html+='<div class="spgroup"><div class="sphead"><h3>'+KR_NOMBRES[kr]+'</h3><label>Responsable del KR<input type="text" value="'+esc((SPR._kr&&SPR._kr[kr])||'')+'" placeholder="Por definir" onchange="spKrResp(\''+kr+'\',this.value)"></label></div><div class="grid3">';
+    SPRINT_DEFS.filter(function(s){return s.kr===kr;}).forEach(function(s){
+      var meta=s.ind==='plant'?PLANT:spGet(s.id,'meta',s.meta),est=spGet(s.id,'estado','Por hacer');cuenta[est]=(cuenta[est]||0)+1;
+      var r=sprintInd(s.ind,cur),pr=prev?sprintInd(s.ind,prev):{v:null};
+      var tieneMeta=meta!==null&&meta!==undefined&&(meta>0||s.ind==='diasInc');
+      var st='na',tx='Sin meta';
+      if(r.v===null){tx='Sin datos';}
+      else if(tieneMeta){st=(s.higher?r.v>=meta:r.v<=meta)?'ok':'bad';tx=st==='ok'?'Cumple':'No cumple';}
+      var col=st==='ok'?'var(--ok)':(st==='bad'?'var(--bad)':'var(--ink)');
+      var dl='';
+      if(r.v!==null&&pr.v!==null){var d=r.v-pr.v,good=s.higher?d>0:d<0,flat=Math.abs(d)<(s.ind==='espera'||s.ind==='kghpag'?3:0.3);
+        dl='<span class="delta '+(flat?'flat':(good?'good':'badd'))+'">'+(d>0?'+':(d<0?'−':'±'))+spFmt(s.ind,Math.abs(d))+' vs período anterior</span>';}
+      var estCls=est==='Cerrado'?'ok':(est==='En curso'?'warn':'na');
+      var metaTxt=tieneMeta?((s.higher?'mínimo ':'máximo ')+spFmt(s.ind,meta)):'por definir';
+      var extra='';
+      if(s.ind==='pj'){
+        var ult=Object.keys(PJ).sort().slice(-6).reverse();
+        extra='<div class="pjbox"><div class="pjrow"><label>Fecha<input type="date" id="pjFecha" value="'+hoy+'"></label><label>Operativos<input type="number" id="pjOp" min="0" step="1"></label><label>Total<input type="number" id="pjTot" min="1" step="1" value="'+(ult.length?PJ[ult[0]].tot:'')+'"></label><button class="btn primary" type="button" onclick="pjGuardar()">Guardar</button></div>'
+          +'<div class="note" id="pjMsg">Registro del día al iniciar el turno. Se guarda en este navegador.</div>'
+          +'<div class="pjlist">'+(ult.length?ult.map(function(f){return '<span>'+f.slice(5).replace('-','/')+': '+PJ[f].op+'/'+PJ[f].tot+'<a title="Quitar" onclick="pjQuitar(\''+f+'\')">×</a></span>';}).join(''):'')+'</div></div>';
+      }
+      html+='<article class="card spcard"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><div class="spid">SPRINT '+s.id.slice(1)+' · '+s.kr+'</div><h4>'+esc(s.titulo)+'</h4></div><span class="pill '+estCls+'">'+esc(est)+'</span></div>'
+        +'<div class="causa">'+esc(s.causa)+'</div>'
+        +'<div class="spval"><b style="color:'+col+'">'+spFmt(s.ind,r.v)+'</b><span class="unit" style="color:var(--muted);font-size:14px">'+esc(s.unit)+' · '+esc(lbl)+'</span><span class="pill '+st+'">'+tx+'</span></div>'
+        +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px"><span>Meta: <b>'+esc(metaTxt)+'</b></span>'+dl+'</div>'
+        +'<div class="spx">'+esc(r.x)+'</div>'+extra
+        +'<div class="spgrid">'
+        +'<label>Responsable<input type="text" value="'+esc(spGet(s.id,'resp',''))+'" placeholder="Por definir" onchange="spSet(\''+s.id+'\',\'resp\',this.value)"></label>'
+        +'<label>Estado<select onchange="spSet(\''+s.id+'\',\'estado\',this.value)">'+['Por hacer','En curso','Cerrado'].map(function(e){return '<option'+(e===est?' selected':'')+'>'+e+'</option>';}).join('')+'</select></label>'
+        +'<label>Inicio<input type="date" value="'+esc(spGet(s.id,'ini',''))+'" onchange="spSet(\''+s.id+'\',\'ini\',this.value)"></label>'
+        +'<label>Fin<input type="date" value="'+esc(spGet(s.id,'fin',''))+'" onchange="spSet(\''+s.id+'\',\'fin\',this.value)"></label>'
+        +(s.ind==='plant'?'':'<label class="full">Meta del indicador ('+esc(s.unit)+')<input type="number" step="any" value="'+(meta===null||meta===undefined?'':meta)+'" placeholder="Sin meta" onchange="spSet(\''+s.id+'\',\'meta\',this.value)"></label>')
+        +'<label class="full">Acciones y notas<textarea onchange="spSet(\''+s.id+'\',\'nota\',this.value)">'+esc(spGet(s.id,'nota',s.acc))+'</textarea></label>'
+        +'</div></article>';
+    });
+    html+='</div></div>';
+  });
+  box.innerHTML='<div style="display:flex;flex-direction:column;gap:22px">'+html+'</div>';
+  var pm=document.getElementById('spPlant');if(pm&&document.activeElement!==pm)pm.value=PLANT;
 }
 
 function cssVar(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim();}
 function renderTendencia(P,i,defs){
+  if(typeof Chart==='undefined'){document.getElementById('tendSub').textContent='No se pudo cargar la librería de gráficas (revisa tu conexión a internet); las tarjetas y el detalle sí funcionan.';return;}
   var from=Math.max(0,i-7),sub=P.slice(from,i+1);
   document.getElementById('tendSub').textContent='Últimos '+sub.length+' '+(modo==='m'?'meses':'semanas')+' hasta '+perLabel(selK).replace(/ \(.*\)/,'')+' · línea punteada = meta';
   var labels=sub.map(function(p){return perShort(p.k);}),ink=cssVar('--ink')||'#0E2841',mut=cssVar('--muted')||'#5B6575',line=cssVar('--line')||'#E3DCD1';
@@ -452,10 +691,10 @@ function renderTendencia(P,i,defs){
 
 function renderDetalle(per,defs){
   var tb=document.querySelector('#tbDet tbody');
-  document.getElementById('detSub').textContent=perLabel(per.k)+' · cada día con su valor de cada resultado clave. En KR3 se indica por qué un día no cuenta.';
-  var m1=defs[0].meta,m2=defs[1].meta,m3=defs[2].meta;
+  document.getElementById('detSub').textContent=perLabel(per.k)+' · cada día con su valor de cada resultado clave. En KR3 se indica por qué un día no cuenta. El flete de un día depende de los vehículos que salieron ese día, por eso varía más que el semanal.';
+  var m1=defs[0].meta,m2=defs[1].meta,m3=defs[2].meta,m4=defs[3].meta;
   tb.innerHTML=per.isos.map(function(iso){
-    var d=DIAS[iso],dt=new Date(iso+'T00:00:00'),k1=d.khs.length?avg(d.khs):null,k2=d.oN?d.oOk/d.oN*100:null,e=costoDia(iso);
+    var d=DIAS[iso],dt=new Date(iso+'T00:00:00'),k1=d.khs.length?avg(d.khs):null,k2=d.oN?d.oOk/d.oN*100:null,e=costoDia(iso),fd=fleteAgg([iso]).kr4;
     var pill=function(v,meta,higher,txt){var s=status(v,meta,higher);return '<span class="pill '+(s==='na'?'na':s)+'">'+txt+'</span>';};
     var tag=dt.getDay()===0?' · domingo':((HORAS&&HORAS.dias&&HORAS.dias[iso]&&HORAS.dias[iso].f)?' · festivo':'');
     return '<tr'+(e.ok?'':' class="nofn"')+'><td><b>'+DIAS_ES[dt.getDay()]+' '+pad(dt.getDate())+'/'+pad(dt.getMonth()+1)+'</b>'+tag+'</td>'
@@ -463,28 +702,45 @@ function renderDetalle(per,defs){
       +'<td class="n">'+pill(k1,m1,true,fInt(k1))+'</td>'
       +'<td class="n">'+pill(k2,m2,true,k2===null?'—':f1(k2)+'%')+'</td><td class="n">'+d.oN+'</td>'
       +'<td class="n">'+(e.ok?pill(e.v,m3,false,'$ '+f1(e.v)):'<span class="pill na">—</span>')+'</td>'
-      +'<td>'+(e.ok?'Sí':esc(e.motivo))+'</td></tr>';
-  }).join('')||'<tr><td colspan="8" class="empty">Sin días</td></tr>';
+      +'<td>'+(e.ok?'Sí':esc(e.motivo))+'</td>'
+      +'<td class="n">'+(fd===null?'<span class="pill na">—</span>':pill(fd,m4,false,'$ '+fInt(fd)))+'</td></tr>';
+  }).join('')||'<tr><td colspan="9" class="empty">Sin días</td></tr>';
 }
 
 function renderAvisos(){
   var a='';
   if(!HORAS)a+='<div class="msg warn">KR3 sin datos: aún no hay horas cargadas en este navegador. Abre <a href="costos.html" target="_blank">Costos</a> una vez, o espera la sincronización automática.'+(horasSync.msg?' ('+esc(horasSync.msg)+')':'')+'</div>';
   else if(HORAS.hayCosto===false)a+='<div class="msg warn">Las horas guardadas no traen el costo del día. Sube la versión nueva de <b>costos.html</b> y ábrela una vez.</div>';
+  if(!FLETES_OK)a+='<div class="msg warn">KR4 sin datos: aún no hay fletes publicados'+(FLETES_ERR?' ('+esc(FLETES_ERR)+')':'')+'. Ejecuta el script de fletes en el libro «Analitica Seguimiento despachos» (crea <code>datos/fletes_diario.json</code>).</div>';
   document.getElementById('avisos').innerHTML=a;
   var f=document.getElementById('fuenteTxt');
-  f.textContent='SYOP '+(ultimaCarga?'actualizado '+ultimaCarga.toLocaleTimeString('es-CO'):'—')+' · horas '+(HORAS&&HORAS.ts?'del '+fmtTs(HORAS.ts):'sin cargar');
+  f.textContent='SYOP '+(ultimaCarga?'actualizado '+ultimaCarga.toLocaleTimeString('es-CO'):'—')+' · horas '+(HORAS&&HORAS.ts?'del '+fmtTs(HORAS.ts):'sin cargar')+' · fletes '+(FLETES_OK&&FLETES_GEN?'del '+FLETES_GEN.replace('T',' ').slice(0,16):'sin cargar');
 }
 function fmtTs(ts){var d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes());}
 
 /* ===== Metas ===== */
 function guardarMetas(){
-  var a=+document.getElementById('mKr1').value,b=+document.getElementById('mKr2').value,c=+document.getElementById('mKr3').value;
-  if(!(a>0&&b>0&&c>0)){document.getElementById('metasMsg').textContent='Revisa los valores: deben ser números mayores que cero.';return;}
-  METAS={kr1:a,kr2:b,kr3:c};
-  try{localStorage.setItem('okrDespachosMetasV1',JSON.stringify(METAS));}catch(e){}
+  var a=+document.getElementById('mKr1').value,b=+document.getElementById('mKr2').value,c=+document.getElementById('mKr3').value,d4=+document.getElementById('mKr4').value;
+  if(!(a>0&&b>0&&c>0&&d4>0)){document.getElementById('metasMsg').textContent='Revisa los valores: deben ser números mayores que cero.';return;}
+  METAS={kr1:a,kr2:b,kr3:c,kr4:d4};
+  FLETE_BASE=document.getElementById('mFleteBase').value;
+  try{localStorage.setItem('okrDespachosMetasV1',JSON.stringify(METAS));localStorage.setItem('okrDespachosFleteBaseV1',FLETE_BASE);}catch(e){}
   document.getElementById('metasMsg').textContent='Metas guardadas en este navegador.';
   render();
+}
+
+/* ===== Fletes por día: los publica el script de Office del libro de seguimiento en datos/fletes_diario.json ===== */
+async function cargarFletes(){
+  try{
+    var r=await fetch('datos/fletes_diario.json?t='+Date.now(),{cache:'no-store'});
+    if(!r.ok)throw new Error(r.status===404?'todavía no se ha publicado el archivo':'HTTP '+r.status);
+    var j=await r.json();
+    if(!j||!Array.isArray(j.dias)||!j.dias.length)throw new Error('el archivo no trae días');
+    var m={};
+    j.dias.forEach(function(d){m[d.d]={kg:+d.kg||0,fl:+d.fl||0,kgG:+d.kgG||0,flG:+d.flG||0,kgF:+d.kgF||0,n:+d.n||0};});
+    FLETES=m;FLETES_OK=true;FLETES_GEN=j.generado||null;FLETES_ERR='';
+  }catch(e){FLETES_OK=false;FLETES_ERR=e.message||String(e);}
+  if(allData.length)try{render();}catch(e){mostrarError('KR4: '+e.message);}
 }
 
 /* ===== Horas y costo diario: las publica costos.html (se lee en modo oculto, sin pedir nada) ===== */
@@ -518,12 +774,17 @@ async function cargar(){
     reintentos++;
     document.getElementById('syncTxt').textContent=reintentos<=3?'Reintentando ('+reintentos+'/3)…':'Sin conexión con el SYOP';
     if(reintentos<=3)setTimeout(cargar,1800*reintentos);
+    else if(!allData.length){
+      document.getElementById('krs').innerHTML='<div class="card" style="grid-column:1/-1"><b>No se pudieron cargar los datos del SYOP.</b><div class="note" style="margin:6px 0 10px">Motivo: '+esc(e.message||e)+'. Revisa tu conexión y que el enlace de la hoja siga publicado.</div><button class="btn primary" type="button" onclick="reintentos=0;cargar()">Reintentar</button></div>';
+    }
   }
 }
 function iniciar(){
   document.getElementById('selModo').addEventListener('change',function(){modo=this.value;selK=null;render();});
   document.getElementById('selPeriodo').addEventListener('change',function(){selK=this.value;render();});
   cargar();
+  cargarFletes();
+  setInterval(cargarFletes,10*60*1000);
   setTimeout(sincronizarHoras,2500);
   setInterval(sincronizarHoras,10*60*1000);
   setInterval(cargar,5*60*1000);
