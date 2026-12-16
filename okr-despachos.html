@@ -352,7 +352,7 @@ function isCargado(s){return (s||'').toLowerCase().trim()==='cargado';}
 function klHoraHombre(r){
   var kg=toNum(r[C.CANT]),personas=toNum(r[C.PER]);
   var ini=timeToMin(r[C.H_INI]),fin=timeToMin(r[C.H_FIN]),minRaw=toNum(r[C.MIN]);
-  var minutos=minRaw>0?minRaw:((ini!==null&&fin!==null&&fin>ini)?(fin-ini):null);
+  var minutos=minRaw>0?minRaw:((ini!==null&&fin!==null&&((fin<ini?fin+1440:fin)-ini)>0&&((fin<ini?fin+1440:fin)-ini)<=960)?((fin<ini?fin+1440:fin)-ini):null);
   if(minutos===null||minutos<MIN_MINUTOS_VALIDOS||!(personas>0)) return null;
   return (kg/(minutos/60))/personas;
 }
