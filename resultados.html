@@ -439,7 +439,7 @@ function metricsForRow(r){
   var ini=timeToMin(r[C.H_INI]);
   var fin=timeToMin(r[C.H_FIN]);
   var minutosRaw=toNum(r[C.MIN]);
-  var minutos = minutosRaw>0 ? minutosRaw : ((ini!==null&&fin!==null&&fin>ini)?(fin-ini):null);
+  var minutos = minutosRaw>0 ? minutosRaw : ((ini!==null&&fin!==null&&((fin<ini?fin+1440:fin)-ini)>0&&((fin<ini?fin+1440:fin)-ini)<=960)?((fin<ini?fin+1440:fin)-ini):null);
 
   var espera=(llegada!==null&&ini!==null&&ini>=llegada)?(ini-llegada):null;
   var cargueNeto = (minutos!==null && minutos>=MIN_MINUTOS_VALIDOS) ? minutos : null;
