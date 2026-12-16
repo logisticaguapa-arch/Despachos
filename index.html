@@ -289,7 +289,7 @@ function parsePct(v){if(!v)return 0;var s=v.toString().replace(/"/g,'').trim();i
 function fmtKg(v){return toNum(v).toLocaleString('es-CO');}
 function timeToMin(t){if(!t)return null;var s=(t+'').trim();var m12=s.match(/(\d+):(\d+)(?::\d+)?\s*(a\.?\s*m\.?|p\.?\s*m\.?)/i);if(m12){var h=parseInt(m12[1]),m=parseInt(m12[2]),pm=/p/i.test(m12[3]);if(pm&&h!==12)h+=12;if(!pm&&h===12)h=0;return h*60+m;}var p=s.split(':');if(p.length>=2)return parseInt(p[0])*60+parseInt(p[1]);return null;}
 function fmtHora(t){if(!t||t==='—')return'—';var m=timeToMin(t);if(m===null)return t;var h=Math.floor(m/60),min=m%60;return(h<10?'0'+h:h)+':'+(min<10?'0'+min:min);}
-function calcDuracion(ini,fin){var a=timeToMin(ini),b=timeToMin(fin);if(!a||!b||b<=a)return'—';var d=b-a,h=Math.floor(d/60),m=d%60;return h>0?(h+'h '+m+'m'):(m+'m');}
+function calcDuracion(ini,fin){var a=timeToMin(ini),b=timeToMin(fin);if(a===null||b===null)return'—';if(b<a)b+=1440;/* cargue que pasa de medianoche: 21:41 a 00:38 */var d=b-a;if(d<=0||d>960)return'—';var h=Math.floor(d/60),m=d%60;return h>0?(h+'h '+m+'m'):(m+'m');}
 function truckSVG(color,anim){var st='display:inline-block;vertical-align:middle;width:28px;height:18px;flex-shrink:0'+(anim?';animation:truckMove 0.6s infinite alternate':'');return'<svg viewBox="0 0 60 35" fill="none" style="'+st+'"><rect x="1" y="8" width="38" height="20" rx="3" fill="'+color+'" opacity="0.9"/><rect x="39" y="14" width="18" height="14" rx="2" fill="'+color+'"/><rect x="41" y="16" width="14" height="9" rx="1" fill="white" opacity="0.35"/><circle cx="10" cy="30" r="4" fill="#374151"/><circle cx="10" cy="30" r="2" fill="#9ca3af"/><circle cx="46" cy="30" r="4" fill="#374151"/><circle cx="46" cy="30" r="2" fill="#9ca3af"/><rect x="1" y="25" width="56" height="3" rx="1" fill="'+color+'" opacity="0.4"/></svg>';}
 function parseFecha(s){var p=s.split('/');if(p.length===3){var d=parseInt(p[0]),m=parseInt(p[1]),y=parseInt(p[2]);if(y<100)y+=2000;return new Date(y,m-1,d);}return new Date(s);}
 function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
@@ -603,7 +603,7 @@ function renderOps(){
   function minToStr(m){if(m===null)return'—';var h=Math.floor(m/60),min=m%60;return(h<10?'0'+h:h)+':'+(min<10?'0'+min:min);}
   function minToHM(m){if(!m||m<=0)return'0:00';var h=Math.floor(m/60),min=m%60;return h+':'+(min<10?'0'+min:min);}
   var hInis=r.map(function(x){return timeToMin(x[C.H_INI]);}).filter(function(v){return v!==null;});
-  var hFins=r.map(function(x){return timeToMin(x[C.H_FIN]);}).filter(function(v){return v!==null;});
+  var hFins=r.map(function(x){var a=timeToMin(x[C.H_INI]),b=timeToMin(x[C.H_FIN]);if(a!==null&&b!==null&&b<a)b+=1440;/* fin después de medianoche */return b;}).filter(function(v){return v!==null;});
   var hIni=hInis.length?Math.min.apply(null,hInis):null,hFin=hFins.length?Math.max.apply(null,hFins):null;
   var totalMin=hIni!==null&&hFin!==null?(hFin-hIni):0;
   // Tiempo no efectivo: almuerzo de 1 h (12:00–13:00) y, solo si la operación supera las 6 p. m., cena de 30 min
