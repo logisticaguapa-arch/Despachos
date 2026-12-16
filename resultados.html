@@ -636,7 +636,6 @@ function tbCostoDia(iso,kg){
   var h=HORAS.dias[iso];
   if(!h)return {c:null,v:null,motivo:'Sin horas registradas ese día'};
   if(h.c===undefined)return {c:null,v:null,motivo:'Falta subir la versión nueva de Costos'};
-  if(h.i)return {c:null,v:null,motivo:'Día con horas incompletas'};
   if(!(h.c>0))return {c:null,v:null,motivo:'Sin costo'};
   return {c:h.c,v:kg>0?h.c/kg:null,kg:kg,motivo:kg>0?'':'Sin kg despachados ese día'};
 }
